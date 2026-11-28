@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <title>Studio — Belal Abouzeina Design House</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,6 +63,7 @@ details.help ol{padding-inline-start:20px;margin:6px 0}
           <label class="fl"><span class="mono">Repository</span><input id="repo" spellcheck="false"></label>
           <label class="fl"><span class="mono">Branch</span><input id="branch" spellcheck="false"></label>
         </div>
+        <label class="fl"><span class="mono">Website folder in the repository (empty = top level)</span><input id="folder" spellcheck="false"></label>
         <label class="fl"><span class="mono">Studio passphrase</span><input id="pass" type="password" autocomplete="off"></label>
         <p class="fine" style="margin:6px 0 0">Every unlock key is made from this passphrase. Use a long one you won't forget — if you change it, old orders can't be unlocked anymore.</p>
         <label class="chk"><input type="checkbox" id="remember"> Remember on this device</label>
@@ -116,18 +119,20 @@ details.help ol{padding-inline-start:20px;margin:6px 0}
 <script>
 const PREVIEW_PX = 64;          // long side of the pixelated preview, in pixels
 const MAX_PDF_PAGES = 12;
-const ROOT = 'design/orders';
+let ROOT = 'orders';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => Math.round(n).toLocaleString('en-US') + ' EGP';
 const S = (() => { try { return JSON.parse(localStorage.getItem('bazStudio') || '{}'); } catch(e) { return {}; } })();
-$('token').value = S.token || ''; $('repo').value = S.repo || 'belalabouzeina13-sketch/truescale'; $('branch').value = S.branch || 'main';
+$('token').value = S.token || ''; $('repo').value = S.repo || 'belalabouzeina13-sketch/belalabouzeina13-sketch.github.io';
+$('folder').value = S.folder ?? ''; $('branch').value = S.branch || 'main';
 $('pass').value = S.pass || ''; $('remember').checked = !!S.pass;
 let files = [], masterCache = null;
+cfg(); $('folder').addEventListener('input', cfg);
 
-const cfg = () => ({ token: $('token').value.trim(), repo: $('repo').value.trim(), branch: $('branch').value.trim() || 'main', pass: $('pass').value });
+const cfg = () => { const f = $('folder').value.trim().replace(/^\/+|\/+$/g, ''); ROOT = f ? f + '/orders' : 'orders'; return { token: $('token').value.trim(), repo: $('repo').value.trim(), branch: $('branch').value.trim() || 'main', folder: f, pass: $('pass').value }; };
 function persist(){
-  const c = cfg(); const o = { token: c.token, repo: c.repo, branch: c.branch };
+  const c = cfg(); const o = { token: c.token, repo: c.repo, branch: c.branch, folder: c.folder };
   if ($('remember').checked) o.pass = c.pass;
   try { localStorage.setItem('bazStudio', JSON.stringify(o)); } catch(e){}
 }

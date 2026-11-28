@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /studio/
+Disallow: /o/
+Disallow: /orders/
+Sitemap: https://belalabouzeina13-sketch.github.io/sitemap.xml
