@@ -128,9 +128,9 @@ $('token').value = S.token || ''; $('repo').value = S.repo || 'belalabouzeina13-
 $('folder').value = S.folder ?? ''; $('branch').value = S.branch || 'main';
 $('pass').value = S.pass || ''; $('remember').checked = !!S.pass;
 let files = [], masterCache = null;
-cfg(); $('folder').addEventListener('input', cfg);
 
 const cfg = () => { const f = $('folder').value.trim().replace(/^\/+|\/+$/g, ''); ROOT = f ? f + '/orders' : 'orders'; return { token: $('token').value.trim(), repo: $('repo').value.trim(), branch: $('branch').value.trim() || 'main', folder: f, pass: $('pass').value }; };
+cfg(); $('folder').addEventListener('input', cfg);
 function persist(){
   const c = cfg(); const o = { token: c.token, repo: c.repo, branch: c.branch, folder: c.folder };
   if ($('remember').checked) o.pass = c.pass;
