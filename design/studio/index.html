@@ -42,7 +42,7 @@ details.help ol{padding-inline-start:20px;margin:6px 0}
 <body>
 <div class="sheet">
   <div class="strip">
-    <a href="../"><span class="monogram">BAZ</span><span class="mono">Studio · deliveries</span></a>
+    <a href="../"><span class="monogram">BADH</span><span class="mono">Studio · deliveries</span></a>
   </div>
 
   <main>
@@ -83,7 +83,7 @@ details.help ol{padding-inline-start:20px;margin:6px 0}
     <section class="box">
       <h2 class="sec"><span class="no">01</span>New delivery</h2>
       <div class="two">
-        <label class="fl"><span class="mono">Order no.</span><input id="ref" placeholder="BAZ-XXXXX" spellcheck="false"></label>
+        <label class="fl"><span class="mono">Order no.</span><input id="ref" placeholder="BADH-XXXXX" spellcheck="false"></label>
         <label class="fl"><span class="mono">Client WhatsApp</span><input id="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr"></label>
       </div>
       <label class="fl"><span class="mono">Title (client sees this)</span><input id="title" placeholder="Kitchen K-01"></label>
@@ -123,7 +123,7 @@ let ROOT = 'orders';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => Math.round(n).toLocaleString('en-US') + ' EGP';
-const S = (() => { try { return JSON.parse(localStorage.getItem('bazStudio') || '{}'); } catch(e) { return {}; } })();
+const S = (() => { try { return JSON.parse(localStorage.getItem('badhStudio') || '{}'); } catch(e) { return {}; } })();
 $('token').value = S.token || ''; $('repo').value = S.repo || 'belalabouzeina13-sketch/truescale';
 $('folder').value = S.folder ?? 'design'; $('branch').value = S.branch || 'main';
 $('pass').value = S.pass || ''; $('remember').checked = !!S.pass;
@@ -134,7 +134,7 @@ cfg(); $('folder').addEventListener('input', cfg);
 function persist(){
   const c = cfg(); const o = { token: c.token, repo: c.repo, branch: c.branch, folder: c.folder };
   if ($('remember').checked) o.pass = c.pass;
-  try { localStorage.setItem('bazStudio', JSON.stringify(o)); } catch(e){}
+  try { localStorage.setItem('badhStudio', JSON.stringify(o)); } catch(e){}
 }
 async function master(){
   const p = cfg().pass;

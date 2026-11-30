@@ -3,5 +3,8 @@
 const CONTACT = {
   whatsapp: "201039220222",
   instapay: "01159337911",
+  // Google Apps Script web app that saves orders to the "BADH Orders" Google Sheet (see backend/orders.gs).
+  // Empty = orders are sent on WhatsApp instead.
+  orderEndpoint: "",
   currency: { en: "EGP", ar: "ج.م" }
 };

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,7 @@
 <meta property="og:title" content="Belal Abouzeina Design House">
 <meta property="og:description" content="Designs, ordered like products. Choose, pay, send your plan.">
 <meta name="theme-color" content="#efeae1">
+<meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://belalabouzeina.pages.dev/">
 <meta property="og:image" content="https://belalabouzeina.pages.dev/assets/og.jpg">
@@ -33,6 +34,7 @@ const CONFIG = {
   whatsapp: CONTACT.whatsapp,        // WhatsApp + InstaPay numbers live in assets/contact.js
   instagram: "",                     // e.g. "bilalabouzeina"
   instapay: CONTACT.instapay,
+  orderEndpoint: CONTACT.orderEndpoint || '',
   vodafoneCash: "",                  // e.g. "01000000000"      ("" = hidden)
 
   // The design from your latest viral video: gets the stamp and moves to the top.
@@ -128,19 +130,17 @@ const CONFIG = {
 </script>
 <style>
 :root{
+  color-scheme:light;
   --paper:#efeae1;--paper-2:#e7e1d5;--ink:#191714;--ink-2:#55504a;--rule:rgba(25,23,20,.85);--hair:rgba(25,23,20,.16);
   --grid:rgba(25,23,20,.045);--red:#c8361f;--on-ink:#efeae1;
   --disp:"Archivo","Reem Kufi",sans-serif;--body:"Archivo","IBM Plex Sans Arabic",sans-serif;--mono:"IBM Plex Mono","IBM Plex Sans Arabic",monospace;
 }
 /* dark = blueprint */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --paper:#0f2a44;--paper-2:#123252;--ink:#e6eef6;--ink-2:#9fb6cc;--rule:rgba(230,238,246,.8);--hair:rgba(230,238,246,.18);
-  --grid:rgba(230,238,246,.06);--red:#ff8a6b;--on-ink:#0f2a44;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#0f2a44;--paper-2:#123252;--ink:#e6eef6;--ink-2:#9fb6cc;--rule:rgba(230,238,246,.8);--hair:rgba(230,238,246,.18);--grid:rgba(230,238,246,.06);--red:#ff8a6b;--on-ink:#0f2a44;color-scheme:dark}
 
 *{box-sizing:border-box;border-radius:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip}
 body{margin:0;color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
   background-color:var(--paper);
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
@@ -386,6 +386,10 @@ html[lang="en"] .wo h3{font-stretch:115%;text-transform:uppercase}
 .opt b{display:block;font-size:15px}
 .opt small{display:block;color:var(--ink-2);font-size:13px;line-height:1.4}
 .pr .fee{color:var(--ink-2)}
+.stamp-ok{display:inline-block;transform:rotate(-3deg);border:2px solid #167d43;color:#167d43;font-family:var(--mono);font-weight:600;font-size:12px;padding:3px 10px;margin:6px 0 10px}
+#woDone h3{margin:0 0 4px}
+#woDone p{margin:14px 0}
+.btn[aria-busy="true"]{opacity:.6;pointer-events:none}
 .credit{display:block;margin-top:8px;color:var(--red);font-family:var(--mono);font-size:12px;font-weight:600}
 html[lang="en"] .credit{text-transform:uppercase;letter-spacing:.06em}
 .credit-note{border:1.5px solid var(--red);color:var(--red);padding:10px 12px;font-weight:700;margin:0 0 12px;font-size:15px}
@@ -401,7 +405,7 @@ html[lang="en"] .credit{text-transform:uppercase;letter-spacing:.06em}
 
 <div class="sheet">
   <div class="strip">
-    <div class="id"><span class="monogram">BAZ</span><span class="mono" data-t="strip"></span></div>
+    <div class="id"><span class="monogram">BADH</span><span class="mono" data-t="strip"></span></div>
     <div class="langs" role="group" aria-label="Language">
       <button type="button" data-lang="ar">ع</button><button type="button" data-lang="en">EN</button>
     </div>
@@ -534,7 +538,19 @@ html[lang="en"] .credit{text-transform:uppercase;letter-spacing:.06em}
     <span class="mono red" id="woCode"></span>
     <h3 id="woTitle"></h3>
     <span class="mono muted" id="woDays"></span>
+    <div id="woDone" hidden>
+      <span class="stamp-ok" id="doneStamp"></span>
+      <h3 id="doneH"></h3>
+      <p class="mono muted" id="doneNo"></p>
+      <div class="lines" id="doneLines"></div>
+      <p id="doneP"></p>
+      <div class="paybox">
+        <a class="btn wa" id="doneWa" target="_blank" rel="noopener"></a>
+        <button type="button" class="btn out" id="doneClose" data-t="doneClose"></button>
+      </div>
+    </div>
     <form id="woForm" novalidate>
+      <input type="text" name="website" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
       <label class="fl" id="woAreaF"><span class="mono" data-t="areaL"></span><input id="woArea" type="number" inputmode="numeric" min="1"></label>
       <fieldset class="meas" id="measF" hidden>
         <legend class="mono" data-t="measH"></legend>
@@ -547,10 +563,10 @@ html[lang="en"] .credit{text-transform:uppercase;letter-spacing:.06em}
       <label class="fl"><span class="mono" data-t="fPhone"></span><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr"></label>
       <label class="fl"><span class="mono" data-t="fNotes"></span><textarea id="fNotes"></textarea></label>
       <div class="err" id="woErr" hidden></div>
-      <label class="fl" id="woRefF" hidden><span class="mono" data-t="fRef"></span><input id="fRef" placeholder="BAZ-XXXXX" dir="ltr" spellcheck="false"></label>
+      <label class="fl" id="woRefF" hidden><span class="mono" data-t="fRef"></span><input id="fRef" placeholder="BADH-XXXXX" dir="ltr" spellcheck="false"></label>
       <div id="execBox" hidden style="margin-top:24px">
         <p class="credit-note" id="exCredit" data-t="exCredit"></p>
-        <button type="button" class="btn wa" style="width:100%;justify-content:space-between" data-pay="exec"><span data-t="exSend"></span><span id="exWa"></span></button>
+        <button type="button" class="btn wa" style="width:100%;justify-content:space-between" data-pay="exec" id="exBtn"><span id="exSendL" data-t="exSend"></span><span id="exWa"></span></button>
         <p class="fine" data-t="exNote"></p>
       </div>
       <div class="lines" id="woLines"></div>
@@ -571,7 +587,7 @@ const T = {
     credit: "Design free if we build it", fLoc: "Location (city / area)", fRef: "Design order no. (if you have one)", areaOpt: "Approx. area (m², optional)",
     exSend: "Send request on WhatsApp", exCredit: "Ordered the design from us? Its fee is deducted from the execution price.",
     exNote: "We'll contact you to book the site visit and send a quote.", waExec: "Hello, execution request {id}", lLoc: "Location", lRef: "Design order", errLoc: "Enter your location.",
-    cta: "See the schedule", navWork: "Work", navDesigns: "Designs", navMeter: "Per m²", navExec: "Execution", navHow: "How it works", navNotes: "Notes", pathDesign: "One room or piece: kitchen, bathroom, TV unit", pathApt: "A whole apartment or villa: 2D, 3D, technical", pathExec: "Build it: finishing, kitchens, dressing rooms", fromP: "From {p}", figL: "Fig. 1 · Kitchen, plan view",
+    cta: "See the schedule", submit: "Submit order", orderNo: "Order no.", sendExec: "Send request", sending: "Sending…", received: "Received", doneH: "Order received", doneP: "Thank you. We will confirm your payment on WhatsApp within 24 hours. Keep your order number.", doneExecH: "Request received", doneExecP: "Thank you. We will call you within 24 hours to book the site visit.", paidNow: "Paid now", doneWa: "Message us on WhatsApp", doneClose: "Close", waAbout: "Hello, about my order {id}", errSend: "Couldn't send your order. Check your connection and try again, or", sendWa: "send it on WhatsApp instead.", errBig: "Each file must be under 8 MB.", payNote2: "Transfer the deposit by InstaPay to the number above, attach the screenshot and submit your order.", navWork: "Work", navDesigns: "Designs", navMeter: "Per m²", navExec: "Execution", navHow: "How it works", navNotes: "Notes", pathDesign: "One room or piece: kitchen, bathroom, TV unit", pathApt: "A whole apartment or villa: 2D, 3D, technical", pathExec: "Build it: finishing, kitchens, dressing rooms", fromP: "From {p}", figL: "Fig. 1 · Kitchen, plan view",
     h1: "Schedule of designs", p1: "Fixed price, order directly. Send your own dimensions, or we measure on site for 1,000 EGP.",
     colCode: "Code", colItem: "Item", colScope: "Scope", colPrice: "Price",
     h2: "Priced by area", p2: "Set your area on the scale and every price updates.",
@@ -615,7 +631,7 @@ const T = {
     credit: "التصميم ببلاش لو نفّذنا", fLoc: "المكان (المدينة / المنطقة)", fRef: "رقم طلب التصميم (لو عندك)", areaOpt: "المساحة تقريباً (م²، اختياري)",
     exSend: "ابعت الطلب واتساب", exCredit: "طلبت التصميم مننا؟ تمنه بيتخصم من سعر التنفيذ.",
     exNote: "هنتواصل معاك نحدد ميعاد المعاينة ونبعتلك عرض السعر.", waExec: "أهلاً، طلب تنفيذ {id}", lLoc: "المكان", lRef: "طلب التصميم", errLoc: "اكتب مكانك.",
-    cta: "شوف الجدول", navWork: "شغلنا", navDesigns: "التصاميم", navMeter: "بالمتر", navExec: "التنفيذ", navHow: "الخطوات", navNotes: "ملاحظات", pathDesign: "أوضة أو قطعة واحدة: مطبخ، حمام، تليفزيون", pathApt: "شقة أو فيلا كاملة: 2D، 3D، تنفيذي", pathExec: "نفّذها معانا: تشطيبات، مطابخ، غرف ملابس", fromP: "من {p}", figL: "شكل ١ · مطبخ، مسقط أفقي",
+    cta: "شوف الجدول", submit: "ابعت الطلب", orderNo: "رقم الطلب", sendExec: "ابعت الطلب", sending: "جاري الإرسال…", received: "تم الاستلام", doneH: "طلبك وصل", doneP: "شكراً. هنأكد الدفع على واتساب خلال ٢٤ ساعة. احتفظ برقم الطلب.", doneExecH: "طلبك وصل", doneExecP: "شكراً. هنكلمك خلال ٢٤ ساعة نحدد ميعاد المعاينة.", paidNow: "المدفوع", doneWa: "كلمنا واتساب", doneClose: "إغلاق", waAbout: "أهلاً، بخصوص طلبي {id}", errSend: "الطلب ما اتبعتش. اتأكد من النت وجرّب تاني، أو", sendWa: "ابعته على واتساب.", errBig: "كل ملف لازم يكون أقل من ٨ ميجا.", payNote2: "حوّل العربون بإنستاباي على الرقم اللي فوق، أرفق صورة التحويل وابعت الطلب.", navWork: "شغلنا", navDesigns: "التصاميم", navMeter: "بالمتر", navExec: "التنفيذ", navHow: "الخطوات", navNotes: "ملاحظات", pathDesign: "أوضة أو قطعة واحدة: مطبخ، حمام، تليفزيون", pathApt: "شقة أو فيلا كاملة: 2D، 3D، تنفيذي", pathExec: "نفّذها معانا: تشطيبات، مطابخ، غرف ملابس", fromP: "من {p}", figL: "شكل ١ · مطبخ، مسقط أفقي",
     h1: "جدول التصاميم", p1: "سعر ثابت، اطلب على طول. ابعت مقاساتك بنفسك، أو ناخدها في الموقع بـ ١٬٠٠٠ ج.م.",
     colCode: "الكود", colItem: "البند", colScope: "المحتوى", colPrice: "السعر",
     h2: "بالمساحة", p2: "حرّك المسطرة على مساحتك وكل الأسعار هتتحسب.",
@@ -655,7 +671,7 @@ const T = {
 
 const $ = id => document.getElementById(id);
 let lang = (() => { const q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'ar') return q;
-  try { return localStorage.getItem('bazLang') || 'ar'; } catch(e) { return 'ar'; } })();
+  try { return localStorage.getItem('badhLang') || 'en'; } catch(e) { return 'en'; } })();
 let area = 100;
 const t = (k, v={}) => String(T[lang][k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x]);
 const L = o => o[lang] ?? o.en;
@@ -762,7 +778,7 @@ function fillWO(){
   $('measF').hidden = cur.kind !== 'pkg';
   $('measSiteL').textContent = t('measSite',{fee:money(CONFIG.measureFee)});
   syncMeas();
-  $('execBox').hidden = !ex; $('exCredit').hidden = !cur.credit; $('exWa').innerHTML = WA;
+  $('execBox').hidden = !ex; $('exCredit').hidden = !cur.credit; $('exWa').innerHTML = CONFIG.orderEndpoint ? ARR : WA; $('exBtn').className = CONFIG.orderEndpoint ? 'btn' : 'btn wa'; $('exSendL').textContent = CONFIG.orderEndpoint ? t('sendExec') : t('exSend');
   ['woLines','payH','payBox','payNote'].forEach(i => $(i).hidden = ex);
   if (ex) return;
   lines(); pay();
@@ -790,16 +806,17 @@ function pay(){
   if (man.length) h += `<div class="manual">${man.map(([k,v]) => `<div class="r"><span>${t(k)} <code>${esc(v)}</code></span><button type="button" class="cp" data-copy="${esc(v)}">${t('copy')}</button></div>`).join('')}
     <div class="r"><span>${t('lDue')}</span><code>${money(due())}</code></div>
     <label class="shot"><input type="file" accept="image/*" id="shot"><span class="mono" id="shotL">${t('attach')}</span></label>
-    <button type="button" class="btn wa" style="width:100%;justify-content:space-between" data-pay="manual"><span>${t('paid')}</span>${WA}</button></div>`;
+    ${CONFIG.orderEndpoint ? `<button type="button" class="btn" style="width:100%;justify-content:space-between" data-pay="submit"><span>${t('submit')}</span>${ARR}</button>` : `<button type="button" class="btn wa" style="width:100%;justify-content:space-between" data-pay="manual"><span>${t('paid')}</span>${WA}</button>`}</div>`;
   if (!h) h = `<button type="button" class="btn wa" data-pay="wa"><span>${t('payWa')}</span>${WA}</button>`;
   $('payBox').innerHTML = h;
   $('payNote').hidden = !(cur.payLink || man.length);
+  $('payNote').textContent = CONFIG.orderEndpoint ? t('payNote2') : t('payNote');
 }
 function openWO(id){
   cur = find(id); if (!cur) return;
-  oid = 'BAZ-' + Date.now().toString(36).slice(-5).toUpperCase();
+  oid = 'BADH-' + Date.now().toString(36).slice(-5).toUpperCase();
   $('woArea').value = cur.kind === 'm2' ? (area || cur.min) : '';
-  $('woErr').hidden = true;
+  $('woErr').hidden = true; $('woDone').hidden = true; $('woForm').hidden = false; ['woCode','woTitle','woDays'].forEach(i => $(i).hidden = false); $('hp').value = '';
   document.querySelector('input[name=meas][value=own]').checked = true; $('plan').value = ''; $('planL').textContent = t('attachPlan');
   fillWO();
   $('wo').hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('lock');
@@ -833,6 +850,63 @@ function msg(method){
   return l.join('\n');
 }
 
+/* ---------- submit to order inbox ---------- */
+function readB64(blob){ return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); }); }
+async function packFile(f, role){
+  let blob = f, type = f.type || 'application/octet-stream', name = f.name;
+  if (/^image\/(jpeg|png|webp)$/.test(type)) {
+    try { // shrink large photos so orders upload fast on mobile data
+      const bm = await createImageBitmap(f), k = Math.min(1, 1800 / Math.max(bm.width, bm.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+      c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+      const out = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+      if (out && out.size < f.size) { blob = out; type = 'image/jpeg'; name = name.replace(/\.\w+$/, '') + '.jpg'; }
+    } catch (_) {}
+  }
+  return { role, name, type, data: await readB64(blob) };
+}
+function orderSummary(){
+  const ex = cur.kind === 'exec';
+  const area = cur.kind === 'pkg' ? (onSite() ? `Site measurement +${CONFIG.measureFee} EGP` : 'Client sends dimensions')
+    : cur.kind === 'm2' ? `${num(Math.max(woArea(), cur.min))} m² (site measurement included)` : (woArea() > 0 ? `${num(woArea())} m²` : '');
+  return { id: oid, type: cur.kind === 'pkg' ? 'design' : cur.kind === 'm2' ? 'area' : 'execution',
+    item: `${cur.code} · ${cur.name.en}`, area, total: ex ? 0 : total(), due: ex ? 0 : due(),
+    name: $('fName').value.trim(), phone: $('fPhone').value.trim(), location: $('fLoc').value.trim(),
+    ref: $('fRef').value.trim(), notes: $('fNotes').value.trim(), lang, website: $('hp').value };
+}
+async function submitOrder(btn){
+  const e = $('woErr'), ex = cur.kind === 'exec', shot = !ex && $('shot')?.files[0];
+  if (!ex && !shot) { e.textContent = t('errShot'); e.hidden = false; return; }
+  const plans = cur.kind === 'pkg' && !onSite() ? Array.from($('plan').files).slice(0, 4) : [];
+  if ([shot, ...plans].filter(Boolean).some(f => f.size > 8 * 1024 * 1024)) { e.textContent = t('errBig'); e.hidden = false; return; }
+  const label = btn.querySelector('span'), old = label.textContent;
+  btn.setAttribute('aria-busy', 'true'); label.textContent = t('sending'); e.hidden = true;
+  try {
+    const data = orderSummary();
+    data.files = [];
+    if (shot) data.files.push(await packFile(shot, 'payment'));
+    for (const f of plans) data.files.push(await packFile(f, 'plan'));
+    const r = await fetch(CONFIG.orderEndpoint, { method: 'POST', body: JSON.stringify(data) });
+    const res = await r.json();
+    if (!res.ok) throw new Error(res.error || 'failed');
+    showDone(data);
+  } catch (err) {
+    e.innerHTML = `${esc(t('errSend'))} <a href="${waLink(msg(''))}" target="_blank" rel="noopener">${esc(t('sendWa'))}</a>`; e.hidden = false;
+  } finally { btn.removeAttribute('aria-busy'); label.textContent = old; }
+}
+function showDone(d){
+  const ex = d.type === 'execution';
+  $('woForm').hidden = true; ['woCode','woTitle','woDays'].forEach(i => $(i).hidden = true);
+  $('doneStamp').textContent = t('received');
+  $('doneH').textContent = ex ? t('doneExecH') : t('doneH');
+  $('doneNo').textContent = `${t('orderNo')}: ${d.id}`;
+  $('doneLines').innerHTML = ex ? `<div><span>${t('lService')}</span><span>${esc(cur.code)} · ${esc(L(cur.name))}</span></div>`
+    : `<div><span>${t('lService')}</span><span>${esc(cur.code)} · ${esc(L(cur.name))}</span></div><div><span>${t('lTotal')}</span><span>${money(d.total)}</span></div><div class="due"><span>${t('paidNow')}</span><span>${money(d.due)}</span></div>`;
+  $('doneP').textContent = ex ? t('doneExecP') : t('doneP');
+  $('doneWa').href = waLink(t('waAbout', {id: d.id})); $('doneWa').innerHTML = WA + `<span>${t('doneWa')}</span>`;
+  $('woDone').hidden = false; $('wo').querySelector('.wo-panel').scrollTop = 0;
+}
+
 /* ---------- events ---------- */
 function setArea(v, from){
   area = Math.max(0, Math.min(2000, Math.round(v) || 0));
@@ -848,7 +922,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'plan') { const n = e.target.files.length; $('planL').textContent = n ? '✓ ' + t('planN',{n}) : t('attachPlan'); return; } if (e.target.id === 'shot') { const f = e.target.files[0]; $('shotL').textContent = f ? '✓ ' + f.name : t('attach'); $('woErr').hidden = true; } });
 document.addEventListener('click', e => {
   const lb = e.target.closest('[data-lang]');
-  if (lb) { lang = lb.dataset.lang; try { localStorage.setItem('bazLang', lang); } catch(_){} render(); return; }
+  if (lb) { lang = lb.dataset.lang; try { localStorage.setItem('badhLang', lang); } catch(_){} render(); return; }
   if (e.target.closest('#moreWork')) { $('work').classList.add('open'); $('moreWork').hidden = true; return; }
   const z = e.target.closest('[data-zoom]');
   if (z) { const w = CONFIG.portfolio[+z.dataset.zoom]; $('lbFig').querySelector('img')?.remove(); const im = new Image(); im.src = w.src; im.alt = L(w); $('lbFig').prepend(im); $('lbCap').textContent = L(w); $('lb').hidden = false; return; }
@@ -860,6 +934,7 @@ document.addEventListener('click', e => {
   if (p) {
     if (!valid()) return;
     const k = p.dataset.pay;
+    if (k === 'submit' || (k === 'exec' && CONFIG.orderEndpoint)) return submitOrder(p);
     if (k === 'card') {
       window.open(cur.payLink, '_blank', 'noopener');
       if (!$('payBox').querySelector('[data-pay="after"]')) p.insertAdjacentHTML('afterend', `<button type="button" class="btn wa" data-pay="after"><span>${t('paid')}</span>${WA}</button>`);
@@ -876,7 +951,7 @@ document.addEventListener('click', e => {
     } else window.open(waLink(text), '_blank', 'noopener');
     return;
   }
-  if (e.target === $('wo') || e.target.closest('#woClose')) closeWO();
+  if (e.target === $('wo') || e.target.closest('#woClose') || e.target.closest('#doneClose')) closeWO();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('lb').hidden) $('lb').hidden = true; else if (!$('wo').hidden) closeWO(); } });
 $('woForm').addEventListener('submit', e => e.preventDefault());

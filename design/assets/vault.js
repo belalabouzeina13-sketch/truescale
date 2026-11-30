@@ -16,7 +16,7 @@ const Vault = (() => {
 
   async function master(passphrase){
     const base = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('baz-studio-v1'), iterations: 310000, hash: 'SHA-256' }, base, 256);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('badh-studio-v1'), iterations: 310000, hash: 'SHA-256' }, base, 256);
     return crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveBits']);
   }
   async function orderKeyRaw(masterKey, orderId){
@@ -31,9 +31,9 @@ const Vault = (() => {
   }
   const decrypt = (key, iv, ct) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, key, ct);
 
-  async function makeCheck(key){ const r = await encrypt(key, enc.encode('baz-ok')); return { iv: r.iv, ct: b64(r.ct) }; }
+  async function makeCheck(key){ const r = await encrypt(key, enc.encode('badh-ok')); return { iv: r.iv, ct: b64(r.ct) }; }
   async function testCheck(key, check){
-    try { return dec.decode(await decrypt(key, check.iv, unb64(check.ct))) === 'baz-ok'; } catch (e) { return false; }
+    try { return dec.decode(await decrypt(key, check.iv, unb64(check.ct))) === 'badh-ok'; } catch (e) { return false; }
   }
   function randomId(n = 12){
     const a = 'abcdefghijkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(n));
