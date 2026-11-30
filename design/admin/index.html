@@ -202,12 +202,12 @@ table.t td.num{font-family:var(--mono);text-align:end;white-space:nowrap}
     <h2 class="sec">Settings</h2>
     <div class="card lock">
       <h3>Orders, finances &amp; visitors</h3>
-      <label class="f"><span>Back-office key (from Google Apps Script → setupAdmin)</span><input type="password" id="orderKey" autocomplete="off"></label>
-      <p class="hint">Opens your orders and statistics. Stored only on this device.</p>
+      <label class="f"><span>Back-office key (40 characters, letters a–f and numbers)</span><input type="password" id="orderKey" autocomplete="off"></label>
+      <p class="hint">Opens your orders and statistics. Where to find it: script.google.com → "BADH Orders" → ⚙️ Project Settings → Script Properties → click <b>Edit script properties</b> → copy the value of <b>ADMIN_KEY</b>. Stored only on this device.</p>
     </div>
     <div class="card lock">
       <h3>Prices, services &amp; gallery</h3>
-      <label class="f"><span>GitHub key</span><input type="password" id="ghToken" autocomplete="off" spellcheck="false"></label>
+      <label class="f"><span>GitHub key (starts with github_pat_)</span><input type="password" id="ghToken" autocomplete="off" spellcheck="false"></label>
       <p class="hint">GitHub → Settings → Developer settings → Fine-grained tokens → Generate. Repository access: only <code>truescale</code>. Permissions → Contents: Read and write. Stored only on this device.</p>
       <details style="margin-top:10px"><summary class="mono muted" style="cursor:pointer">Advanced</summary>
         <label class="f"><span>Repository</span><input type="text" id="ghRepo" spellcheck="false"></label>
@@ -685,11 +685,21 @@ function clarityLinks(){
 function fillSettings(){ $('remember').checked = !!S.remember; $('orderKey').value = S.key || ''; $('ghToken').value = S.token || ''; $('ghRepo').value = cfg().repo; $('ghBranch').value = cfg().branch;
   $('where').textContent = `editing: ${cfg().branch === 'main' ? 'live site' : 'preview (' + cfg().branch + ')'}`; }
 $('saveSettings').addEventListener('click', async () => {
-  S.remember = $('remember').checked; S.key = $('orderKey').value.trim(); S.token = $('ghToken').value.trim(); S.repo = $('ghRepo').value.trim(); S.branch = $('ghBranch').value.trim(); store(); fillSettings();
+  // Keys are checked for the usual mix-ups before saving (wrong field, extra spaces from copying).
+  let k = $('orderKey').value.replace(/\s+/g, ''), tk = $('ghToken').value.replace(/\s+/g, '');
+  const isGh = v => /^(github_pat_|ghp_|gho_)/.test(v), isAdm = v => /^[0-9a-f]{40}$/i.test(v);
+  const msg0 = $('setMsg'), problems = [];
+  if (isGh(k) && (isAdm(tk) || !tk)) { [k, tk] = [tk, k]; problems.push('ℹ️ The two keys were in each other’s boxes. I swapped them for you.'); }
+  if (k && isGh(k)) { msg0.hidden = false; msg0.textContent = '✗ The back-office box contains your GitHub key (it starts with github_pat_). Put it in the GitHub key box. The back-office key is the ADMIN_KEY: 40 characters, only 0–9 and a–f.'; return; }
+  if (k && !isAdm(k)) { msg0.hidden = false; msg0.textContent = '✗ That doesn’t look like the back-office key. It is exactly 40 characters, only 0–9 and a–f (ADMIN_KEY in Apps Script → Project Settings → Script Properties).'; return; }
+  if (tk && isAdm(tk)) { msg0.hidden = false; msg0.textContent = '✗ The GitHub box contains your back-office key. Put it in the back-office box above; the GitHub key starts with github_pat_.'; return; }
+  if (tk && !isGh(tk)) { msg0.hidden = false; msg0.textContent = '✗ That doesn’t look like a GitHub key. It starts with github_pat_ (create one at GitHub → Settings → Developer settings → Fine-grained tokens).'; return; }
+  $('orderKey').value = k; $('ghToken').value = tk;
+  S.remember = $('remember').checked; S.key = k; S.token = tk; S.repo = $('ghRepo').value.trim(); S.branch = $('ghBranch').value.trim(); store(); fillSettings();
   const msg = $('setMsg'), lines = []; msg.hidden = false; msg.textContent = 'Checking…';
   if (S.key) { try { await api('orders'); lines.push('✓ Orders and finances connected.'); } catch (e) { lines.push('✗ Orders: ' + e.message); } }
   if (S.token) { try { const r = await gh(''); lines.push(r.permissions && r.permissions.push ? '✓ GitHub connected. You can save prices and images.' : '✗ This GitHub key cannot save (needs Contents: Read and write).'); } catch (e) { lines.push('✗ GitHub: ' + e.message); } }
-  msg.textContent = lines.join('\n') || 'Nothing to connect.';
+  msg.textContent = [...problems, ...lines].join('\n') || 'Nothing to connect.';
   ORDERS = null; STATS = null; if (!dirty()) await loadCatalog(); loadHistory();
 });
 $('forget').addEventListener('click', () => { if (!confirm('Remove both keys from this device?')) return; delete S.key; delete S.token; S.remember = false; try { localStorage.removeItem('badhAdmin'); sessionStorage.removeItem('badhAdmin'); } catch (e) {} fillSettings(); toast('Keys removed from this device.'); });

@@ -1,26 +1,25 @@
 /**
  * BADH Orders — receives website orders and saves them to Google Sheets + Drive.
- * Belal Abouzeina Design House
+ * Belal Abouzeina Design House. Full setup notes: backend/README.md
  *
- * SETUP (once, about 5 minutes):
- *   1. Open https://script.google.com  →  New project.
- *   2. Delete the sample code, paste this whole file, click Save.
- *   3. In the function list at the top choose "setup", click Run, and allow the permissions.
- *      This creates the "BADH Orders" sheet and Drive folder in your account.
- *   4. Deploy → New deployment → type "Web app".
- *        Execute as: Me      Who has access: Anyone
- *      Click Deploy and copy the "Web app URL" (ends with /exec).
- *   5. Send that URL to be added to the website (design/assets/contact.js → orderEndpoint).
+ * LIVE: Apps Script project "BADH Orders", one active deployment of type "Web app"
+ * (currently untitled), Execute as: Me, Who has access: Anyone. Its URL is the orderEndpoint
+ * in design/assets/contact.js. (An archived "Library" deployment named "BADH orders" is unused.)
  *
- * After any change to this code: Deploy → Manage deployments → Edit → Version: New version → Deploy
- * (the URL stays the same).
+ * TO UPDATE THIS CODE (the website URL must never change):
+ *   1. Replace all of Code.gs with this file and Save.
+ *   2. If Google asks for a new permission, run "setup" once and approve it (safe to re-run).
+ *   3. Deploy → Manage deployments → select the active WEB APP deployment (not the archived
+ *      Library one) → pencil (Edit) → Version: New version → Deploy.
+ *   Never use "New deployment": it creates a different URL and the website would stop sending orders.
  *
- * BACK OFFICE (version 2):
- *   - Run "setupAdmin" once. The log shows your back-office key: paste it into the back office
- *     (belalabouzeina.pages.dev/admin/ → Settings). Run it again any time to replace the key.
- *   - Visitor statistics: in the editor, Services (+) → "Google Analytics Data API" → Add.
- *     Then put your Google Analytics PROPERTY ID (numbers only, from Admin → Property details)
- *     in GA4_PROPERTY_ID below, save, and deploy a new version.
+ * FIRST-TIME SETUP (already done; only for a brand-new account):
+ *   setup → Deploy → New deployment → Web app (Me / Anyone) → put the URL in contact.js;
+ *   setupAdmin once → back-office key; Services (+) → "Google Analytics Data API" → Add.
+ *
+ * BACK-OFFICE KEY: stored in Project Settings → Script Properties → ADMIN_KEY (40 characters).
+ *   To copy it: Project Settings → Script Properties → "Edit script properties" → select the value.
+ *   Running setupAdmin again creates a NEW key and disconnects every device until it is re-entered.
  */
 
 const GA4_PROPERTY_ID = '566314798';
