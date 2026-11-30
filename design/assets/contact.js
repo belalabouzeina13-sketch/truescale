@@ -6,5 +6,9 @@ const CONTACT = {
   // Google Apps Script web app that saves orders to the "BADH Orders" Google Sheet (see backend/orders.gs).
   // Empty = orders are sent on WhatsApp instead.
   orderEndpoint: "",
+  // Analytics (free). Microsoft Clarity project ID (heatmaps, replays) and Google Analytics 4 measurement ID (G-...).
+  // Empty = off. These IDs are public by design, not secrets.
+  clarityId: "",
+  ga4Id: "",
   currency: { en: "EGP", ar: "ج.م" }
 };

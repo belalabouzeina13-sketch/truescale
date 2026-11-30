@@ -26,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
 <script src="assets/contact.js"></script>
+<script src="assets/analytics.js"></script>
 <script>
 /* =====================================================================
    EDIT THIS BLOCK ONLY — prices, scope, contact, payment.
@@ -607,7 +608,8 @@ const T = {
       ["The design is free when we build it.", "Order a kitchen or dressing room design, then execute it with us. The design fee is deducted from the execution price."],
       ["Refunds.", "Full refund before work starts. Once drawing has started, the deposit is not refundable."],
       ["Final files are released on full payment.", "You can preview the finished work first; downloads unlock once the balance is paid."],
-      ["Work beyond the stated scope is quoted separately.", "Larger kitchens, extra walls or extra rooms: ask before ordering."]
+      ["Work beyond the stated scope is quoted separately.", "Larger kitchens, extra walls or extra rooms: ask before ordering."],
+      ["Privacy.", "We use Microsoft Clarity and Google Analytics to understand how the site is used and improve it. Names and phone numbers you type are never shared with them."]
     ],
     cH: "Something not on the schedule?", cP: "A full villa, a shop or a custom piece. Message me directly.",
     wa: "WhatsApp", order: "Order", days: "{n} working days", close: "Close",
@@ -651,7 +653,8 @@ const T = {
       ["التصميم ببلاش لو نفّذنا.", "اطلب تصميم مطبخ أو غرفة ملابس، ونفّذه معانا، وتمن التصميم بيتخصم من سعر التنفيذ."],
       ["الاسترجاع.", "استرجاع كامل قبل بداية الشغل. بعد ما الرسم يبدأ، العربون مش بيترجع."],
       ["الملفات النهائية بتتسلم بعد الدفع الكامل.", "تقدر تعاين الشغل الأول؛ والتحميل بيتفتح بعد دفع الباقي."],
-      ["أي شغل أكبر من المحتوى المكتوب بيتسعّر لوحده.", "مطبخ أكبر، حوائط أو أوض زيادة؟ اسأل قبل ما تطلب."]
+      ["أي شغل أكبر من المحتوى المكتوب بيتسعّر لوحده.", "مطبخ أكبر، حوائط أو أوض زيادة؟ اسأل قبل ما تطلب."],
+      ["الخصوصية.", "بنستخدم Microsoft Clarity وGoogle Analytics عشان نفهم استخدام الموقع ونطوّره. الأسماء وأرقام التليفونات اللي بتكتبها مش بتتبعت لهم."]
     ],
     cH: "مش لاقي طلبك في الجدول؟", cP: "فيلا كاملة، محل أو قطعة خاصة؟ كلمني مباشرة.",
     wa: "واتساب", order: "اطلب", days: "{n} أيام عمل", close: "إغلاق",
@@ -815,6 +818,7 @@ function pay(){
 function openWO(id){
   cur = find(id); if (!cur) return;
   oid = 'BADH-' + Date.now().toString(36).slice(-5).toUpperCase();
+  Analytics.track('view_item', { currency: 'EGP', value: cur.kind === 'pkg' ? cur.price : 0, items: [{ item_id: cur.code, item_name: cur.name.en, item_category: cur.kind }] });
   $('woArea').value = cur.kind === 'm2' ? (area || cur.min) : '';
   $('woErr').hidden = true; $('woDone').hidden = true; $('woForm').hidden = false; ['woCode','woTitle','woDays'].forEach(i => $(i).hidden = false); $('hp').value = '';
   document.querySelector('input[name=meas][value=own]').checked = true; $('plan').value = ''; $('planL').textContent = t('attachPlan');
@@ -890,6 +894,9 @@ async function submitOrder(btn){
     const res = await r.json();
     if (!res.ok) throw new Error(res.error || 'failed');
     showDone(data);
+    Analytics.tag('order', data.id);
+    if (data.type === 'execution') Analytics.track('generate_lead', { currency: 'EGP', value: 0, item_id: cur.code });
+    else Analytics.track('purchase', { transaction_id: data.id, currency: 'EGP', value: data.due, items: [{ item_id: cur.code, item_name: cur.name.en, price: data.total, quantity: 1 }] });
   } catch (err) {
     e.innerHTML = `${esc(t('errSend'))} <a href="${waLink(msg(''))}" target="_blank" rel="noopener">${esc(t('sendWa'))}</a>`; e.hidden = false;
   } finally { btn.removeAttribute('aria-busy'); label.textContent = old; }
@@ -914,20 +921,22 @@ function setArea(v, from){
   if (from !== 'rule') $('rule').value = Math.min(500, Math.max(20, area));
   renderMeter();
 }
-$('area').addEventListener('input', e => setArea(parseFloat(e.target.value), 'num'));
+$('area').addEventListener('input', e => { setArea(parseFloat(e.target.value), 'num'); Analytics.track('area_calculator', {}, true); });
 $('rule').addEventListener('input', e => setArea(parseFloat(e.target.value), 'rule'));
 $('woArea').addEventListener('input', () => { if (cur && cur.kind !== 'exec') { lines(); pay(); } });
 document.addEventListener('change', e => {
-  if (e.target.name === 'meas' && cur) { syncMeas(); lines(); pay(); return; }
-  if (e.target.id === 'plan') { const n = e.target.files.length; $('planL').textContent = n ? '✓ ' + t('planN',{n}) : t('attachPlan'); return; } if (e.target.id === 'shot') { const f = e.target.files[0]; $('shotL').textContent = f ? '✓ ' + f.name : t('attach'); $('woErr').hidden = true; } });
+  if (e.target.name === 'meas' && cur) { syncMeas(); lines(); pay(); Analytics.track('measure_choice', { choice: e.target.value, item_id: cur.code }); return; }
+  if (e.target.id === 'plan') { const n = e.target.files.length; $('planL').textContent = n ? '✓ ' + t('planN',{n}) : t('attachPlan'); return; } if (e.target.id === 'shot') { const f = e.target.files[0]; $('shotL').textContent = f ? '✓ ' + f.name : t('attach'); $('woErr').hidden = true; if (f && cur) Analytics.track('add_payment_info', { currency: 'EGP', value: due(), items: [{ item_id: cur.code, item_name: cur.name.en }] }); } });
 document.addEventListener('click', e => {
   const lb = e.target.closest('[data-lang]');
-  if (lb) { lang = lb.dataset.lang; try { localStorage.setItem('badhLang', lang); } catch(_){} render(); return; }
+  if (lb) { lang = lb.dataset.lang; try { localStorage.setItem('badhLang', lang); } catch(_){} render(); Analytics.track('language_change', { language: lang }); return; }
+  const nv = e.target.closest('#paths a, #nav a'); if (nv) Analytics.track('select_content', { content_type: nv.closest('#paths') ? 'entry_path' : 'menu', item_id: nv.getAttribute('href') });
+  const wl = e.target.closest('#fab, #customWa, #doneWa, .tblock a[href*="wa.me"]'); if (wl) Analytics.track('contact', { method: 'whatsapp', link_id: wl.id || 'footer' });
   if (e.target.closest('#moreWork')) { $('work').classList.add('open'); $('moreWork').hidden = true; return; }
   const z = e.target.closest('[data-zoom]');
-  if (z) { const w = CONFIG.portfolio[+z.dataset.zoom]; $('lbFig').querySelector('img')?.remove(); const im = new Image(); im.src = w.src; im.alt = L(w); $('lbFig').prepend(im); $('lbCap').textContent = L(w); $('lb').hidden = false; return; }
+  if (z) { const w = CONFIG.portfolio[+z.dataset.zoom]; $('lbFig').querySelector('img')?.remove(); const im = new Image(); im.src = w.src; im.alt = L(w); $('lbFig').prepend(im); $('lbCap').textContent = L(w); $('lb').hidden = false; Analytics.track('select_content', { content_type: 'gallery_view', item_id: w.src }); return; }
   if (e.target.closest('#lb')) { $('lb').hidden = true; return; }
-  const o = e.target.closest('[data-order]'); if (o) return openWO(o.dataset.order);
+  const o = e.target.closest('[data-order]'); if (o) { if (o.closest('#work')) Analytics.track('select_content', { content_type: 'gallery_order', item_id: o.dataset.order }); return openWO(o.dataset.order); }
   const c = e.target.closest('[data-copy]');
   if (c) { navigator.clipboard?.writeText(c.dataset.copy).then(() => { c.textContent = t('copied'); setTimeout(() => c.textContent = t('copy'), 1500); }).catch(()=>{}); return; }
   const p = e.target.closest('[data-pay]');
@@ -943,6 +952,7 @@ document.addEventListener('click', e => {
     const m = k === 'after' ? `${t('payCard')}, ${t('waPaid')}`
       : k === 'manual' ? [CONFIG.instapay && t('instapay'), CONFIG.vodafoneCash && t('vcash')].filter(Boolean).join(' / ') + `, ${t('waPaid')}` : '';
     const text = msg(m), f = k === 'manual' && $('shot')?.files[0];
+    if (k !== 'manual' || f) { Analytics.tag('order', oid); Analytics.track(cur.kind === 'exec' ? 'generate_lead' : 'whatsapp_order', { currency: 'EGP', value: cur.kind === 'exec' ? 0 : due(), item_id: cur.code }); }
     if (k === 'manual' && !f) { const e = $('woErr'); e.textContent = t('errShot'); e.hidden = false; return; }
     const files = f ? [f, ...(cur.kind === 'pkg' && !onSite() ? Array.from($('plan').files) : [])] : [];
     if (files.length && navigator.canShare?.({files})) {
