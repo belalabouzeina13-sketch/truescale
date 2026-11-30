@@ -483,6 +483,7 @@ html[lang="en"] .credit{text-transform:uppercase;letter-spacing:.06em}
       <label class="fl" id="woLocF" hidden><span class="mono" data-t="fLoc"></span><input id="fLoc" autocomplete="address-level2"></label>
       <label class="fl"><span class="mono" data-t="fName"></span><input id="fName" autocomplete="name"></label>
       <label class="fl"><span class="mono" data-t="fPhone"></span><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr"></label>
+      <label class="fl"><span class="mono" data-t="fEmail"></span><input id="fEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" dir="ltr"></label>
       <label class="fl"><span class="mono" data-t="fNotes"></span><textarea id="fNotes"></textarea></label>
       <div class="err" id="woErr" hidden></div>
       <label class="fl" id="woRefF" hidden><span class="mono" data-t="fRef"></span><input id="fRef" placeholder="BADH-XXXXX" dir="ltr" spellcheck="false"></label>
@@ -534,8 +535,8 @@ const T = {
     ],
     cH: "Something not on the schedule?", cP: "A full villa, a shop or a custom piece. Message me directly.",
     wa: "WhatsApp", order: "Order", days: "{n} working days", close: "Close",
-    woNo: "Work order {id}", fName: "Name", fPhone: "Phone / WhatsApp", fNotes: "Notes (optional)",
-    errReq: "Enter your name and phone number.", errArea: "Enter the area (minimum {n} m²).",
+    woNo: "Work order {id}", fName: "Name", fPhone: "Phone / WhatsApp", fEmail: "Email (for your confirmation)", fNotes: "Notes (optional)",
+    errReq: "Enter your name and phone number.", errEmail: "Enter a valid email address so we can send your confirmation.", doneMail: "We sent a confirmation to {email} (check Spam if you don't see it).", errArea: "Enter the area (minimum {n} m²).",
     lService: "Item", lArea: "Area", lTotal: "Total", lDue: "Due now", lRest: "Balance on delivery",
     payH: "Payment", payCard: "Pay by card", payWa: "Send order on WhatsApp",
     instapay: "InstaPay", vcash: "Vodafone Cash", copy: "Copy", copied: "Copied",
@@ -579,8 +580,8 @@ const T = {
     ],
     cH: "مش لاقي طلبك في الجدول؟", cP: "فيلا كاملة، محل أو قطعة خاصة؟ كلمني مباشرة.",
     wa: "واتساب", order: "اطلب", days: "{n} أيام عمل", close: "إغلاق",
-    woNo: "أمر شغل {id}", fName: "الاسم", fPhone: "الموبايل / واتساب", fNotes: "ملاحظات (اختياري)",
-    errReq: "اكتب الاسم ورقم الموبايل.", errArea: "اكتب المساحة (أقل حاجة {n} م²).",
+    woNo: "أمر شغل {id}", fName: "الاسم", fPhone: "الموبايل / واتساب", fEmail: "الإيميل (لتأكيد الطلب)", fNotes: "ملاحظات (اختياري)",
+    errReq: "اكتب الاسم ورقم الموبايل.", errEmail: "اكتب إيميل صحيح عشان نبعتلك تأكيد الطلب.", doneMail: "بعتنا تأكيد على {email} (بص في الـ Spam لو مش لاقيه).", errArea: "اكتب المساحة (أقل حاجة {n} م²).",
     lService: "البند", lArea: "المساحة", lTotal: "الإجمالي", lDue: "المطلوب دلوقتي", lRest: "الباقي عند التسليم",
     payH: "الدفع", payCard: "ادفع بالكارت", payWa: "ابعت الطلب على واتساب",
     instapay: "إنستاباي", vcash: "فودافون كاش", copy: "نسخ", copied: "اتنسخ",
@@ -763,10 +764,12 @@ function hideWO(){ $('wo').hidden = true; document.body.style.overflow = ''; doc
 function closeWO(){ if (history.state && history.state.layer === 'wo') history.back(); else hideWO(); }
 function closeLB(){ if (history.state && history.state.layer === 'lb') history.back(); else $('lb').hidden = true; }
 window.addEventListener('popstate', () => { if (!$('lb').hidden) { $('lb').hidden = true; return; } if (!$('wo').hidden) hideWO(); });
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 function valid(){
   const e = $('woErr');
   if (cur.kind === 'm2' && woArea() < cur.min) { e.textContent = t('errArea',{n:cur.min}); e.hidden = false; $('woArea').focus(); return false; }
   if ((cur.kind === 'exec' || onSite()) && !$('fLoc').value.trim()) { e.textContent = t('errLoc'); e.hidden = false; $('fLoc').focus(); return false; }
+  if ($('fName').value.trim() && $('fPhone').value.replace(/\D/g,'').length >= 8 && !EMAIL_RE.test($('fEmail').value.trim())) { e.textContent = t('errEmail'); e.hidden = false; $('fEmail').focus(); return false; }
   if (!$('fName').value.trim() || $('fPhone').value.replace(/\D/g,'').length < 8) { e.textContent = t('errReq'); e.hidden = false; (!$('fName').value.trim() ? $('fName') : $('fPhone')).focus(); return false; }
   e.hidden = true; return true;
 }
@@ -775,7 +778,7 @@ function msg(method){
     const l = [t('waExec',{id:oid}), `${t('lService')}: ${cur.code} · ${L(cur.name)}`, `${t('lLoc')}: ${$('fLoc').value.trim()}`];
     if (woArea() > 0) l.push(`${t('lArea')}: ${num(woArea())} m²`);
     if ($('fRef').value.trim()) l.push(`${t('lRef')}: ${$('fRef').value.trim()}`);
-    l.push(`${t('fName')}: ${$('fName').value.trim()}`, `${t('fPhone')}: ${$('fPhone').value.trim()}`);
+    l.push(`${t('fName')}: ${$('fName').value.trim()}`, `${t('fPhone')}: ${$('fPhone').value.trim()}`, `${t('fEmail')}: ${$('fEmail').value.trim()}`);
     if ($('fNotes').value.trim()) l.push(`${t('fNotes')}: ${$('fNotes').value.trim()}`);
     return l.join('\n');
   }
@@ -784,7 +787,7 @@ function msg(method){
   if (cur.kind === 'pkg') l.push(onSite() ? `${t('lMeasure')}: + ${money(CONFIG.measureFee)}, ${t('lLoc')}: ${$('fLoc').value.trim()}` : t('measClient'));
   l.push(`${t('lTotal')}: ${money(total())}`);
   if (cur.deposit < 1) l.push(`${t('lDue')}: ${money(due())}`);
-  l.push(`${t('fName')}: ${$('fName').value.trim()}`, `${t('fPhone')}: ${$('fPhone').value.trim()}`);
+  l.push(`${t('fName')}: ${$('fName').value.trim()}`, `${t('fPhone')}: ${$('fPhone').value.trim()}`, `${t('fEmail')}: ${$('fEmail').value.trim()}`);
   if ($('fNotes').value.trim()) l.push(`${t('fNotes')}: ${$('fNotes').value.trim()}`);
   if (method) l.push(`${t('waMethod')}: ${method}`);
   return l.join('\n');
@@ -814,7 +817,7 @@ function orderSummary(){
     : cur.kind === 'm2' ? `${num(Math.max(woArea(), cur.min))} m² (site measurement included)` : (woArea() > 0 ? `${num(woArea())} m²` : '');
   return { site: location.origin, id: oid, type: cur.kind === 'pkg' ? 'design' : cur.kind === 'm2' ? 'area' : 'execution',
     item: `${cur.code} · ${cur.name.en}${cur.off ? ` (-${cur.off}%)` : ''}`, area, total: ex ? 0 : total(), due: ex ? 0 : due(),
-    name: $('fName').value.trim(), phone: $('fPhone').value.trim(), location: $('fLoc').value.trim(),
+    name: $('fName').value.trim(), phone: $('fPhone').value.trim(), email: $('fEmail').value.trim().toLowerCase(), location: $('fLoc').value.trim(),
     ref: $('fRef').value.trim(), notes: $('fNotes').value.trim(), lang, website: $('hp').value };
 }
 async function submitOrder(btn){
@@ -838,7 +841,7 @@ async function submitOrder(btn){
     if (data.type === 'execution') Analytics.track('generate_lead', { currency: 'EGP', value: 0, item_id: cur.code });
     else Analytics.track('purchase', { transaction_id: data.id, currency: 'EGP', value: data.due, items: [{ item_id: cur.code, item_name: cur.name.en, price: data.total, quantity: 1 }] });
   } catch (err) {
-    const known = { 'file-type': 'errType', 'file-size': 'errTotal', payment: 'errShot', contact: 'errReq', busy: 'errBusy' }[err.message];
+    const known = { 'file-type': 'errType', 'file-size': 'errTotal', payment: 'errShot', contact: 'errReq', busy: 'errBusy', email: 'errEmail' }[err.message];
     if (known) { e.textContent = t(known); e.hidden = false; return; }
     e.innerHTML = `${esc(t('errSend'))} <a href="${waLink(msg(''))}" target="_blank" rel="noopener">${esc(t('sendWa'))}</a>`; e.hidden = false;
   } finally { btn.removeAttribute('aria-busy'); label.textContent = old; }
@@ -851,7 +854,7 @@ function showDone(d){
   $('doneNo').textContent = `${t('orderNo')}: ${d.id}`;
   $('doneLines').innerHTML = ex ? `<div><span>${t('lService')}</span><span>${esc(cur.code)} · ${esc(L(cur.name))}</span></div>`
     : `<div><span>${t('lService')}</span><span>${esc(cur.code)} · ${esc(L(cur.name))}</span></div><div><span>${t('lTotal')}</span><span>${money(d.total)}</span></div><div class="due"><span>${t('paidNow')}</span><span>${money(d.due)}</span></div>`;
-  $('doneP').textContent = ex ? t('doneExecP') : t('doneP');
+  $('doneP').textContent = (ex ? t('doneExecP') : t('doneP')) + ' ' + t('doneMail', {email: d.email});
   $('doneWa').href = waLink(t('waAbout', {id: d.id})); $('doneWa').innerHTML = WA + `<span>${t('doneWa')}</span>`;
   $('woDone').hidden = false; $('wo').querySelector('.wo-panel').scrollTop = 0;
 }

@@ -119,7 +119,7 @@ table.t td.num{font-family:var(--mono);text-align:end;white-space:nowrap}
     <h2 class="sec">Orders <small id="ordCount"></small></h2>
     <p class="lead">Check each payment screenshot against your InstaPay app, then set the status. Changes save straight to your Google Sheet.</p>
     <div class="chips" id="ordChips"></div>
-    <input class="search" id="ordSearch" type="search" placeholder="Search name, phone, order no.">
+    <input class="search" id="ordSearch" type="search" placeholder="Search name, phone, email, order no.">
     <div id="ordBody"></div>
   </section>
 
@@ -531,7 +531,7 @@ function renderOrders(){
   const groups = { Open: o => !['Balance paid', 'Cancelled'].includes(o.Status), All: () => true, ...Object.fromEntries(STATUSES.map(s => [s, o => o.Status === s])) };
   $('ordChips').innerHTML = Object.keys(groups).map(g => `<button type="button" data-of="${g}" aria-pressed="${g === ordFilter}">${g} · ${ORDERS.filter(groups[g]).length}</button>`).join('');
   const q = $('ordSearch').value.trim().toLowerCase();
-  const list = ORDERS.filter(groups[ordFilter]).filter(o => !q || [F(o,'Order no.'), F(o,'Name'), F(o,'Phone'), F(o,'Item')].join(' ').toLowerCase().includes(q));
+  const list = ORDERS.filter(groups[ordFilter]).filter(o => !q || [F(o,'Order no.'), F(o,'Name'), F(o,'Phone'), F(o,'Email'), F(o,'Item')].join(' ').toLowerCase().includes(q));
   $('ordCount').textContent = `${ORDERS.length} total`;
   if (!list.length) { $('ordBody').innerHTML = '<p class="empty">No orders here.</p>'; return; }
   $('ordBody').innerHTML = `<div class="tw"><table class="t"><tr><th>Received</th><th>Order</th><th>Item</th><th style="text-align:end">Total</th><th style="text-align:end">Paid now</th><th style="text-align:end">Balance</th><th>Customer</th><th>Status</th></tr>${list.map(o => {
@@ -539,7 +539,7 @@ function renderOrders(){
     return `<tr><td class="num" style="text-align:start">${new Date(F(o,'Received')).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
     <td><b>${esc(F(o,'Order no.'))}</b><br><span class="mono muted">${esc(F(o,'Type'))}</span>${/^CHECK/.test(F(o,'Price check')) ? `<br><span class="hint red">⚠️ price</span>` : ''}</td><td>${esc(F(o,'Item'))}</td>
     <td class="num">${num(F(o,'Total (EGP)'))}</td><td class="num">${num(F(o,'Paid now (EGP)'))}</td><td class="num">${num(F(o,'Balance (EGP)'))}</td>
-    <td>${esc(F(o,'Name'))}<br><a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="mono">${esc(F(o,'Phone'))}</a></td>
+    <td>${esc(F(o,'Name'))}<br><a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="mono">${esc(F(o,'Phone'))}</a>${/^[^\s@]+@[^\s@]+$/.test(F(o,'Email')) ? `<br><a href="mailto:${encodeURIComponent(F(o,'Email')).replace('%40', '@')}" class="mono" style="font-size:12px">${esc(F(o,'Email'))}</a>` : ''}</td>
     <td><select class="st" data-s="${esc(o.Status)}" data-row="${o.row}" data-id="${esc(F(o,'Order no.'))}">${STATUSES.map(s => `<option ${s === o.Status ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr>
     <tr class="det"><td></td><td colspan="7">
       ${/^CHECK/.test(F(o,'Price check')) ? `<div class="hint red">⚠️ ${esc(F(o,'Price check'))}</div>` : ''}

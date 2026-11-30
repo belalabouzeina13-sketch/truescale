@@ -35,7 +35,9 @@ const FOLDER_NAME = 'BADH Orders — files';
 const STATUSES = ['New', 'Payment confirmed', 'In progress', 'Delivered', 'Balance paid', 'Cancelled'];
 const HEADERS = ['Received', 'Order no.', 'Type', 'Item', 'Area / measurement', 'Total (EGP)', 'Paid now (EGP)',
   'Balance (EGP)', 'Name', 'Phone', 'Location', 'Design order ref', 'Notes', 'Payment screenshot', 'Plans / photos',
-  'Status', 'Language', 'Price check'];
+  'Status', 'Language', 'Price check', 'Email'];
+const BRAND = 'Belal Abouzeina Design House';
+const WHATSAPP = '201039220222', INSTAPAY = '01159337911';
 const MAX_FILES = 5;
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
@@ -178,13 +180,14 @@ function doPost(e) {
     }
     const row = [new Date(), id, clean(d.type, 20), clean(d.item, 80), clean(d.area, 80), num(d.total), num(d.due),
       num(d.total) - num(d.due), clean(d.name, 80), clean(d.phone, 30), clean(d.location, 120), clean(d.ref, 30),
-      clean(d.notes, 1000), shotUrl, planUrls.join('\n'), 'New', clean(d.lang, 5), check];
+      clean(d.notes, 1000), shotUrl, planUrls.join('\n'), 'New', clean(d.lang, 5), check, clean(d.email, 120).toLowerCase()];
     sh.appendRow(row.map(safe));
     const r = sh.getLastRow();
     sh.getRange(r, HEADERS.indexOf('Status') + 1).setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build());
     lock.releaseLock();
 
+    try { confirmToCustomer(d, id); } catch (_) {}                    // automatic confirmation to the customer
     try { notify(d, id, shotUrl, planUrls, ss.getUrl(), check); } catch (_) {} // a full email quota must never fail the order
     return json({ ok: true, id: id });
   } catch (x) {
@@ -198,6 +201,7 @@ function validate(d) {
   if (!/^BADH-[A-Z0-9]{4,10}$/.test(d.id || '')) return 'id';
   if (['design', 'area', 'execution'].indexOf(d.type) < 0) return 'type';
   if (!clean(d.name, 80) || String(d.phone || '').replace(/\D/g, '').length < 8) return 'contact';
+  if (!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || '').trim()) || String(d.email).length > 120) return 'email';
   const files = d.files || [];
   if (!Array.isArray(files) || files.length > MAX_FILES) return 'files';
   let total = 0;
@@ -224,6 +228,7 @@ function notify(d, id, shotUrl, planUrls, sheetUrl, check) {
     d.type !== 'execution' ? 'Total: ' + num(d.total) + ' EGP · Paid now: ' + num(d.due) + ' EGP' : '',
     'Name: ' + clean(d.name, 80),
     'Phone: ' + clean(d.phone, 30),
+    'Email: ' + clean(d.email, 120),
     d.location ? 'Location: ' + clean(d.location, 120) : '',
     d.ref ? 'Design order: ' + clean(d.ref, 30) : '',
     d.notes ? 'Notes: ' + clean(d.notes, 1000) : '',
@@ -234,6 +239,46 @@ function notify(d, id, shotUrl, planUrls, sheetUrl, check) {
   ].filter(String);
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
     (/^OK/.test(check || 'OK') ? '' : '⚠️ CHECK PRICE · ') + 'BADH ' + (d.type === 'execution' ? 'request ' : 'order ') + id + ' · ' + clean(d.item, 60), lines.join('\n'));
+}
+
+/** Automatic order confirmation to the customer, in their language. Only trusted text is used
+ *  (no customer notes), so the form can't be abused to send someone else a message from your Gmail. */
+function confirmToCustomer(d, id) {
+  if (MailApp.getRemainingDailyQuota() < 1) return;
+  const ar = d.lang === 'ar', ex = d.type === 'execution';
+  const name = clean(d.name, 40).replace(/[^\p{L}\p{M} '-]/gu, '').trim();       // letters only: no links in a name
+  const egp = function (n) { return num(n).toLocaleString('en-US') + (ar ? ' ج.م' : ' EGP'); };
+  let item = clean(d.item, 80);
+  if (ar) { try { const code = item.split(' · ')[0], c = catalogFor(d), all = [].concat(c.packages || [], c.perMeter || [], c.execution || []);
+    const x = all.filter(function (y) { return y.code === code; })[0]; if (x && x.name && x.name.ar) item = code + ' · ' + x.name.ar + (/\(-\d+%\)$/.test(item) ? ' ' + item.match(/\(-\d+%\)$/)[0] : ''); } catch (_) {} }
+  item = item.replace(/[^\p{L}\p{M}\p{N} ·+()%&-]/gu, '').trim(); // no dots, slashes or @: nothing a mail app turns into a link
+  const T = ar ? {
+    subj: (ex ? 'استلمنا طلب المعاينة ' : 'استلمنا طلبك ') + id + ' · ' + 'بلال أبوزينة ديزاين هاوس',
+    hi: 'أهلاً' + (name ? ' ' + name : '') + '،', got: ex ? 'شكراً، استلمنا طلب التنفيذ.' : 'شكراً، استلمنا طلبك.',
+    no: 'رقم الطلب', it: 'البند', total: 'الإجمالي', paid: 'المدفوع (العربون)', bal: 'الباقي عند التسليم',
+    next: ex ? 'هنكلمك خلال ٢٤ ساعة نحدد ميعاد المعاينة.' : 'هنراجع صورة التحويل ونأكد الدفع على واتساب خلال ٢٤ ساعة. لو عندك مخطط أو صور للمكان ابعتها على واتساب برقم الطلب.',
+    q: 'أي سؤال؟ ردّ على الإيميل ده أو كلمنا واتساب:', dir: 'rtl'
+  } : {
+    subj: (ex ? 'We received your request ' : 'We received your order ') + id + ' · ' + BRAND,
+    hi: 'Hello' + (name ? ' ' + name : '') + ',', got: ex ? 'Thank you, we received your execution request.' : 'Thank you, we received your order.',
+    no: 'Order no.', it: 'Item', total: 'Total', paid: 'Paid now (deposit)', bal: 'Balance on delivery',
+    next: ex ? 'We will call you within 24 hours to book the site visit.' : 'We will check your payment screenshot and confirm on WhatsApp within 24 hours. If you have a floor plan or photos of the space, send them on WhatsApp with your order number.',
+    q: 'Questions? Reply to this email or message us on WhatsApp:', dir: 'ltr'
+  };
+  const rows = [[T.no, id], [T.it, item]].concat(ex ? [] : [[T.total, egp(d.total)], [T.paid, egp(d.due)], [T.bal, egp(num(d.total) - num(d.due))]]);
+  const esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  const html = '<div dir="' + T.dir + '" style="font-family:Arial,Helvetica,sans-serif;color:#191714;max-width:560px;margin:0 auto;border:1.5px solid #191714;padding:24px;background:#efeae1">' +
+    '<div style="font-weight:900;letter-spacing:.04em;border:1.5px solid #191714;display:inline-block;padding:2px 6px;font-size:13px">BADH</div>' +
+    '<p style="margin:18px 0 4px;font-size:16px">' + esc(T.hi) + '</p><p style="margin:0 0 16px;font-size:18px;font-weight:bold">' + esc(T.got) + '</p>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:15px">' + rows.map(function (r) {
+      return '<tr><td style="padding:8px 0;border-bottom:1px solid #d8d1c4;color:#55504a">' + esc(r[0]) + '</td><td style="padding:8px 0;border-bottom:1px solid #d8d1c4;text-align:' + (ar ? 'left' : 'right') + ';font-weight:bold"><bdi>' + esc(r[1]) + '</bdi></td></tr>';
+    }).join('') + '</table>' +
+    '<p style="margin:18px 0;font-size:15px;line-height:1.5">' + esc(T.next) + '</p>' +
+    '<p style="margin:0;font-size:14px;color:#55504a">' + esc(T.q) + ' <a href="https://wa.me/' + WHATSAPP + '" style="color:#167d43;font-weight:bold" dir="ltr">+' + WHATSAPP + '</a></p>' +
+    '<p style="margin:20px 0 0;font-size:12px;color:#55504a">' + esc(BRAND) + ' · <a href="https://belalabouzeina.pages.dev" style="color:#55504a">belalabouzeina.pages.dev</a></p></div>';
+  const text = [T.hi, T.got, ''].concat(rows.map(function (r) { return r[0] + ': ' + r[1]; })).concat(['', T.next, '', T.q + ' +' + WHATSAPP, BRAND]).join('\n');
+  MailApp.sendEmail({ to: String(d.email).trim(), subject: T.subj, body: text, htmlBody: html, name: BRAND,
+    replyTo: Session.getEffectiveUser().getEmail() });
 }
 
 function clean(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max); }
@@ -257,15 +302,20 @@ function underLimit() {
   return true;
 }
 
+/** The website's own price list (cached 5 minutes). */
+function catalogFor(d) {
+  const site = SITES.indexOf(d.site) >= 0 ? d.site : SITES[0];
+  const cache = CacheService.getScriptCache(), ck = 'cat:' + site;
+  let txt = cache.get(ck);
+  if (!txt) { txt = UrlFetchApp.fetch(site + '/data/catalog.json', { muteHttpExceptions: true }).getContentText(); if (txt.length < 90000) cache.put(ck, txt, 300); }
+  return JSON.parse(txt);
+}
+
 /** Recalculate the price from the website's price list and compare with what the order says. */
 function priceCheck(d) {
   if (d.type === 'execution') return 'OK (no payment)';
   try {
-    const site = SITES.indexOf(d.site) >= 0 ? d.site : SITES[0];
-    const cache = CacheService.getScriptCache(), ck = 'cat:' + site;
-    let txt = cache.get(ck);
-    if (!txt) { txt = UrlFetchApp.fetch(site + '/data/catalog.json', { muteHttpExceptions: true }).getContentText(); if (txt.length < 90000) cache.put(ck, txt, 300); }
-    const cat = JSON.parse(txt), today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    const cat = catalogFor(d), today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
     const sale = cat.sale || {}, saleOn = sale.percent > 0 && (!sale.ends || today <= sale.ends);
     const eff = function (x, base) { if (x.offer > 0 && x.offer < base) return x.offer; return saleOn ? Math.round(base * (1 - sale.percent / 100)) : base; };
     const code = String(d.item || '').split(' · ')[0];
