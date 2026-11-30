@@ -323,7 +323,9 @@ function priceCheck(d) {
     if (d.type === 'design') {
       const p = (cat.packages || []).filter(function (x) { return x.code === code; })[0];
       if (!p) return 'CHECK: design ' + code + ' not in price list';
-      total = eff(p, p.price) + (/^Site measurement/.test(d.area || '') ? (cat.measureFee || 0) : 0);
+      const size = parseFloat((String(d.area || '').match(/Size ([\d.]+)/) || [])[1]) || 0;
+      const over = p.limit && size > p.limit.max ? Math.ceil(size - p.limit.max - 1e-9) : 0;
+      total = eff(p, p.price) + over * (p.extraRate || 0) + (/^Site measurement/.test(d.area || '') ? (cat.measureFee || 0) : 0);
     } else {
       const m = (cat.perMeter || []).filter(function (x) { return x.code === code; })[0];
       if (!m) return 'CHECK: service ' + code + ' not in price list';

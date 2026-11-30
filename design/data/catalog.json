@@ -25,16 +25,52 @@
         "ar": "مطبخ"
       },
       "scope": {
-        "en": "Up to 4 m of cabinets · 3D renders · layout & elevations with dimensions · 1 revision.",
-        "ar": "حتى ٤ متر وحدات · صور 3D · توزيع وواجهات بالمقاسات · تعديل واحد."
+        "en": "Kitchens up to 9 m² (+300 EGP per extra m²), island included · 10 renders in 4K · full drawing set + DWG · 2 revisions.",
+        "ar": "مطابخ حتى ٩ م² (+٣٠٠ ج.م لكل متر زيادة)، الجزيرة مشمولة · ١٠ صور 4K · رسومات كاملة + DWG · تعديلين."
+      },
+      "renders": 10,
+      "limit": {
+        "max": 9,
+        "unit": "m2"
+      },
+      "extraRate": 300,
+      "sheets": {
+        "en": [
+          "Plan view with all dimensions",
+          "Elevations of every wall with cabinet sizes and heights",
+          "Cabinet cutting schedule: every unit’s width, height, depth, doors, drawers and handles",
+          "Electrical, plumbing and lighting points with heights",
+          "Materials and colours, countertop and backsplash with cut-outs, appliance list"
+        ],
+        "ar": [
+          "مسقط أفقي بكل المقاسات",
+          "واجهات كل الحوائط بمقاسات وارتفاعات الوحدات",
+          "جدول تقطيع الوحدات: العرض والارتفاع والعمق والضلف والأدراج والمقابض",
+          "نقط الكهرباء والسباكة والإضاءة بالارتفاعات",
+          "الخامات والألوان، الرخامة والباك سبلاش بالفتحات، وقائمة الأجهزة"
+        ]
+      },
+      "needs": {
+        "en": [
+          "Room dimensions and ceiling height, with windows and doors",
+          "Positions of the existing water, drain and gas points",
+          "The sizes of your appliances (required before we start)",
+          "Photos of the space and of kitchens you like"
+        ],
+        "ar": [
+          "مقاسات المطبخ وارتفاع السقف، مع الشبابيك والأبواب",
+          "أماكن نقط المياه والصرف والغاز الحالية",
+          "مقاسات الأجهزة بتاعتك (لازم قبل ما نبدأ)",
+          "صور المكان وصور مطابخ عاجباك"
+        ]
       }
     },
     {
       "id": "bathroom",
       "code": "B-01",
       "price": 1500,
-      "days": 4,
-      "credit": false,
+      "days": 5,
+      "credit": true,
       "hidden": false,
       "offer": 0,
       "name": {
@@ -42,16 +78,50 @@
         "ar": "حمام"
       },
       "scope": {
-        "en": "One bathroom up to 6 m² · 3D renders · tile layout & wall elevations · 1 revision.",
-        "ar": "حمام واحد حتى ٦ م² · صور 3D · توزيع السيراميك وواجهات الحوائط · تعديل واحد."
+        "en": "Bathrooms up to 6 m² (+300 EGP per extra m²) · 6 renders in 4K · tile layout and full drawings + DWG · 2 revisions.",
+        "ar": "حمامات حتى ٦ م² (+٣٠٠ ج.م لكل متر زيادة) · ٦ صور 4K · توزيع السيراميك ورسومات كاملة + DWG · تعديلين."
+      },
+      "renders": 6,
+      "limit": {
+        "max": 6,
+        "unit": "m2"
+      },
+      "extraRate": 300,
+      "sheets": {
+        "en": [
+          "Plan and every wall elevation with dimensions",
+          "Floor and wall tile layout and cutting plan, with quantities",
+          "Plumbing and electrical points with heights: toilet, basin, shower, sockets, lighting, fan",
+          "Materials and sanitaryware list with sizes and codes"
+        ],
+        "ar": [
+          "مسقط وواجهات كل الحوائط بالمقاسات",
+          "توزيع وتقطيع السيراميك أرضيات وحوائط، بالكميات",
+          "نقط السباكة والكهرباء بالارتفاعات: التواليت والحوض والشاور والفيش والإضاءة والشفاط",
+          "قائمة الخامات والأدوات الصحية بالمقاسات والأكواد"
+        ]
+      },
+      "needs": {
+        "en": [
+          "Room dimensions and ceiling height",
+          "Positions of the existing water and drain points",
+          "Photos of the space and of bathrooms you like",
+          "Sizes of any sanitaryware you already bought"
+        ],
+        "ar": [
+          "مقاسات الحمام وارتفاع السقف",
+          "أماكن نقط المياه والصرف الحالية",
+          "صور المكان وصور حمامات عاجباك",
+          "مقاسات أي أدوات صحية اشتريتها"
+        ]
       }
     },
     {
       "id": "tv",
       "code": "T-01",
-      "price": 2000,
-      "days": 3,
-      "credit": false,
+      "price": 1500,
+      "days": 5,
+      "credit": true,
       "hidden": false,
       "offer": 0,
       "name": {
@@ -59,16 +129,46 @@
         "ar": "وحدة تليفزيون"
       },
       "scope": {
-        "en": "One TV wall up to 4 m wide · 3D render · execution drawing with dimensions · 1 revision.",
-        "ar": "حائط واحد حتى ٤ متر عرض · صورة 3D · رسم تنفيذي بالمقاسات · تعديل واحد."
+        "en": "One TV wall, any width · 4 renders in 4K · cutting schedule and drawings + DWG · 2 revisions.",
+        "ar": "حائط تليفزيون واحد بأي عرض · ٤ صور 4K · جدول تقطيع ورسومات + DWG · تعديلين."
+      },
+      "renders": 4,
+      "extraRate": 0,
+      "sheets": {
+        "en": [
+          "Front elevation and plan with dimensions",
+          "Unit cutting schedule: shelves, cabinets and panels",
+          "Electrical and lighting points: TV, sockets, cable routes, LED strips, spots",
+          "Materials and finishes list"
+        ],
+        "ar": [
+          "واجهة ومسقط بالمقاسات",
+          "جدول تقطيع الوحدة: أرفف ودواليب وألواح",
+          "نقط الكهرباء والإضاءة: التليفزيون والفيش ومسارات الكابلات وشرائط LED والسبوتات",
+          "قائمة الخامات والتشطيبات"
+        ]
+      },
+      "needs": {
+        "en": [
+          "Wall width and ceiling height, with any windows, doors, columns or AC",
+          "TV size and the devices to fit: receiver, soundbar, speakers",
+          "Positions of the existing sockets and points",
+          "Photos of the wall and of designs you like"
+        ],
+        "ar": [
+          "عرض الحائط وارتفاع السقف، مع أي شبابيك أو أبواب أو أعمدة أو تكييف",
+          "مقاس التليفزيون والأجهزة: الريسيفر والساوند بار والسماعات",
+          "أماكن الفيش والنقط الحالية",
+          "صور الحائط وتصميمات عاجباك"
+        ]
       }
     },
     {
       "id": "wardrobe",
       "code": "W-01",
-      "price": 1000,
-      "days": 3,
-      "credit": false,
+      "price": 1500,
+      "days": 5,
+      "credit": true,
       "hidden": false,
       "offer": 0,
       "name": {
@@ -76,15 +176,47 @@
         "ar": "دولاب"
       },
       "scope": {
-        "en": "One wardrobe · 3D render · inside layout & execution drawing with dimensions · 1 revision.",
-        "ar": "دولاب واحد · صورة 3D · تقسيم داخلي ورسم تنفيذي بالمقاسات · تعديل واحد."
+        "en": "Up to 3 m wide (+300 EGP per extra meter) · 4 renders in 4K: closed, open and 2 details · inside layout + DWG · 2 revisions.",
+        "ar": "حتى ٣ متر عرض (+٣٠٠ ج.م لكل متر زيادة) · ٤ صور 4K: مقفول ومفتوح وتفصيلتين · التقسيم الداخلي + DWG · تعديلين."
+      },
+      "renders": 4,
+      "limit": {
+        "max": 3,
+        "unit": "m"
+      },
+      "extraRate": 300,
+      "sheets": {
+        "en": [
+          "Front elevation and plan with dimensions",
+          "Inside layout: shelves, hanging rails, drawers and shoe racks with heights",
+          "Materials, finishes and inside lighting"
+        ],
+        "ar": [
+          "واجهة ومسقط بالمقاسات",
+          "التقسيم الداخلي: أرفف وشماعات وأدراج وجزامات بالارتفاعات",
+          "الخامات والتشطيبات والإضاءة الداخلية"
+        ]
+      },
+      "needs": {
+        "en": [
+          "Wall width and ceiling height",
+          "Your storage needs: long and short hanging, shelves, drawers, shoes, bags",
+          "Door type: hinged or sliding, with or without handles",
+          "Photos of the wall and of designs you like"
+        ],
+        "ar": [
+          "عرض الحائط وارتفاع السقف",
+          "احتياجاتك للتخزين: تعليق طويل وقصير، أرفف، أدراج، جزم، شنط",
+          "نوع الضلف: مفصلي أو سحاب، بمقابض أو من غير",
+          "صور الحائط وتصميمات عاجباك"
+        ]
       }
     },
     {
       "id": "dressing",
       "code": "D-01",
       "price": 3000,
-      "days": 4,
+      "days": 5,
       "credit": true,
       "hidden": false,
       "offer": 0,
@@ -93,8 +225,40 @@
         "ar": "غرفة ملابس"
       },
       "scope": {
-        "en": "Up to 3 walls · 3D renders · shelving layout with dimensions · 1 revision.",
-        "ar": "حتى ٣ حوائط · صور 3D · توزيع الأرفف بالمقاسات · تعديل واحد."
+        "en": "Rooms up to 9 m² (+300 EGP per extra m²) · 6 renders in 4K · inside layout, lighting and drawings + DWG · 2 revisions.",
+        "ar": "أوض حتى ٩ م² (+٣٠٠ ج.م لكل متر زيادة) · ٦ صور 4K · التقسيم الداخلي والإضاءة والرسومات + DWG · تعديلين."
+      },
+      "renders": 6,
+      "limit": {
+        "max": 9,
+        "unit": "m2"
+      },
+      "extraRate": 300,
+      "sheets": {
+        "en": [
+          "Plan and every wall elevation with dimensions",
+          "Inside layout: shelves, rails, drawers, shoe and bag storage",
+          "Materials, lighting and electrical: LED, spots, sockets, mirror light"
+        ],
+        "ar": [
+          "مسقط وواجهات كل الحوائط بالمقاسات",
+          "التقسيم الداخلي: أرفف وشماعات وأدراج وأماكن الجزم والشنط",
+          "الخامات والإضاءة والكهرباء: LED وسبوتات وفيش وإضاءة المراية"
+        ]
+      },
+      "needs": {
+        "en": [
+          "Room dimensions and ceiling height, with windows, doors, AC and sockets",
+          "Your storage needs",
+          "Doors, glass doors or open shelving",
+          "Photos of the room and of designs you like"
+        ],
+        "ar": [
+          "مقاسات الأوضة وارتفاع السقف، مع الشبابيك والأبواب والتكييف والفيش",
+          "احتياجاتك للتخزين",
+          "ضلف أو ضلف زجاج أو أرفف مفتوحة",
+          "صور الأوضة وتصميمات عاجباك"
+        ]
       }
     }
   ],
@@ -108,20 +272,34 @@
       "hidden": false,
       "offer": 0,
       "name": {
-        "en": "2D Layout",
-        "ar": "توزيع 2D و توزيع إضاءة "
+        "en": "2D Layout + Lighting",
+        "ar": "توزيع 2D + إضاءة"
       },
       "desc": {
-        "en": "Furniture layout for the whole unit. and lighting plan",
-        "ar": "توزيع الأثاث للوحدة كاملة."
+        "en": "Furniture layout and lighting plan for the whole unit, with 2 options to choose from.",
+        "ar": "توزيع الأثاث وخطة الإضاءة للوحدة كاملة، باقتراحين تختار منهم."
+      },
+      "includes": {
+        "en": [
+          "Furniture layout of every room with dimensions",
+          "Lighting plan",
+          "2 layout options to choose from",
+          "Site measurement included"
+        ],
+        "ar": [
+          "توزيع أثاث كل الأوض بالمقاسات",
+          "خطة الإضاءة",
+          "اقتراحين للتوزيع تختار منهم",
+          "المعاينة وأخذ المقاسات مشمولة"
+        ]
       }
     },
     {
       "id": "3d",
       "code": "P-3D",
-      "rate": 150,
-      "min": 50,
-      "days": 10,
+      "rate": 175,
+      "min": 20,
+      "days": 14,
       "hidden": false,
       "offer": 0,
       "name": {
@@ -129,16 +307,32 @@
         "ar": "تصميم 3D"
       },
       "desc": {
-        "en": "Full 3D design, realistic renders of every room.",
-        "ar": "تصميم 3D كامل بصور واقعية لكل الغرف."
+        "en": "Full 3D design of every room: 4 renders per room, ceilings, materials and furniture.",
+        "ar": "تصميم 3D كامل لكل الأوض: ٤ صور لكل أوضة، الأسقف، الخامات والأثاث."
+      },
+      "includes": {
+        "en": [
+          "Everything in 2D Layout + Lighting",
+          "4 realistic 4K renders per room",
+          "Ceiling design",
+          "Materials and furniture list per room",
+          "Site measurement included"
+        ],
+        "ar": [
+          "كل اللي في توزيع 2D + إضاءة",
+          "٤ صور 4K واقعية لكل أوضة",
+          "تصميم الأسقف",
+          "قائمة الخامات والأثاث لكل أوضة",
+          "المعاينة وأخذ المقاسات مشمولة"
+        ]
       }
     },
     {
       "id": "tech",
       "code": "P-3T",
-      "rate": 200,
-      "min": 50,
-      "days": 14,
+      "rate": 250,
+      "min": 20,
+      "days": 21,
       "hidden": false,
       "offer": 0,
       "name": {
@@ -146,8 +340,28 @@
         "ar": "3D + رسومات تنفيذية"
       },
       "desc": {
-        "en": "Full 3D design plus execution drawings: electrical, plumbing, ceilings, flooring.",
-        "ar": "تصميم 3D كامل مع رسومات تنفيذية: كهرباء، سباكة، أسقف، أرضيات."
+        "en": "3D design plus the full execution drawing set and BOQ, ready for any contractor.",
+        "ar": "تصميم 3D مع رسومات تنفيذية كاملة ومقايسة، جاهزة لأي مقاول."
+      },
+      "includes": {
+        "en": [
+          "Everything in 3D Interior",
+          "Electrical: power, lighting and switches",
+          "Plumbing: water supply and drainage",
+          "Ceiling and flooring plans with sections",
+          "Walls, doors and joinery details",
+          "Full BOQ (bill of quantities)",
+          "Site measurement included"
+        ],
+        "ar": [
+          "كل اللي في تصميم 3D",
+          "الكهرباء: الباور والإضاءة والمفاتيح",
+          "السباكة: التغذية والصرف",
+          "مخططات الأسقف والأرضيات بالقطاعات",
+          "تفاصيل الحوائط والأبواب والنجارة",
+          "مقايسة كاملة (BOQ)",
+          "المعاينة وأخذ المقاسات مشمولة"
+        ]
       }
     }
   ],
@@ -164,6 +378,10 @@
       "desc": {
         "en": "Full apartment and villa finishing: plastering, electrical, plumbing, flooring, ceilings, paint.",
         "ar": "تشطيب شقق وفيلات كامل: محارة، كهرباء، سباكة، أرضيات، أسقف، دهانات."
+      },
+      "priceNote": {
+        "en": "About 10,000 EGP / m² on average (depends on the design)",
+        "ar": "حوالي ١٠٬٠٠٠ ج.م / م² في المتوسط (حسب التصميم)"
       }
     },
     {
@@ -178,6 +396,24 @@
       "desc": {
         "en": "Manufactured to your design, delivered and installed.",
         "ar": "تصنيع حسب تصميمك، توريد وتركيب."
+      },
+      "priceNote": {
+        "en": "From 6,000 EGP / meter",
+        "ar": "من ٦٬٠٠٠ ج.م / متر"
+      }
+    },
+    {
+      "id": "exec-bathroom",
+      "code": "X-BT",
+      "credit": true,
+      "hidden": false,
+      "name": {
+        "en": "Bathrooms",
+        "ar": "تنفيذ حمامات"
+      },
+      "desc": {
+        "en": "Complete bathrooms built to your design: tiles, sanitaryware, plumbing and lighting.",
+        "ar": "تنفيذ حمام كامل حسب تصميمك: سيراميك، أدوات صحية، سباكة وإضاءة."
       }
     },
     {
@@ -192,6 +428,42 @@
       "desc": {
         "en": "Manufactured to your design, delivered and installed.",
         "ar": "تصنيع حسب تصميمك، توريد وتركيب."
+      },
+      "priceNote": {
+        "en": "From 6,000 EGP / m² of front",
+        "ar": "من ٦٬٠٠٠ ج.م / م² واجهة"
+      }
+    },
+    {
+      "id": "exec-wardrobe",
+      "code": "X-WD",
+      "credit": true,
+      "hidden": false,
+      "name": {
+        "en": "Wardrobes",
+        "ar": "تنفيذ دواليب"
+      },
+      "desc": {
+        "en": "Manufactured to your design, delivered and installed.",
+        "ar": "تصنيع حسب تصميمك، توريد وتركيب."
+      },
+      "priceNote": {
+        "en": "From 6,000 EGP / m² of front",
+        "ar": "من ٦٬٠٠٠ ج.م / م² واجهة"
+      }
+    },
+    {
+      "id": "exec-tv",
+      "code": "X-TV",
+      "credit": true,
+      "hidden": false,
+      "name": {
+        "en": "TV Units",
+        "ar": "تنفيذ وحدات تليفزيون"
+      },
+      "desc": {
+        "en": "TV walls and units manufactured to your design and installed.",
+        "ar": "حوائط ووحدات تليفزيون تصنيع حسب تصميمك وتركيب."
       }
     }
   ],
@@ -377,5 +649,26 @@
       "m": "work/wardrobe-walnut-m.jpg"
     }
   ],
-  "updated": "2026-11-30T13:33:18.942Z"
+  "updated": "2026-11-30T13:33:18.942Z",
+  "revisions": 2,
+  "extraRevision": 500,
+  "execVisit": 1000,
+  "files": {
+    "en": "PDF drawings (A3), AutoCAD DWG files and 4K renders (JPG)",
+    "ar": "رسومات PDF مقاس A3، وملفات أوتوكاد DWG، وصور 4K (JPG)"
+  },
+  "notIncluded": {
+    "en": [
+      "Manufacturing and installation (see Execution)",
+      "Buying appliances or materials",
+      "Moving walls, plumbing or gas",
+      "Site supervision during execution"
+    ],
+    "ar": [
+      "التصنيع والتركيب (شوف التنفيذ)",
+      "شراء الأجهزة أو الخامات",
+      "نقل حوائط أو سباكة أو غاز",
+      "الإشراف في الموقع أثناء التنفيذ"
+    ]
+  }
 }

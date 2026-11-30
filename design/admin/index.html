@@ -132,7 +132,10 @@ table.t td.num{font-family:var(--mono);text-align:end;white-space:nowrap}
         <label class="f"><span>Stamp "From the latest video" on</span><select id="featured"></select></label>
         <label class="f"><span>Deposit paid upfront (%)</span><input type="number" id="depositPct" min="10" max="100" step="5"></label>
         <label class="f"><span>Site measurement fee (EGP)</span><input type="number" id="measureFee" min="0" step="50"></label>
+        <label class="f"><span>Revision rounds included</span><input type="number" id="revisions" min="0" max="10"></label>
+        <label class="f"><span>Price of each extra round (EGP)</span><input type="number" id="extraRevision" min="0" step="50"></label>
       </div>
+      <div id="genText"></div>
     </div>
     <div id="pkList"></div>
     <div class="addbar"><button class="btn out" type="button" data-add="packages">+ Add a design</button></div>
@@ -314,17 +317,18 @@ window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault()
 
 /* ---- generic field binding: data-k="packages.0.price" ---- */
 function getPath(o, p){ return p.split('.').reduce((a, k) => a == null ? a : a[k], o); }
-function setPath(o, p, v){ const ks = p.split('.'), last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
+function setPath(o, p, v){ const ks = p.split('.'), last = ks.pop(); const t = ks.reduce((a, k) => (a[k] == null ? (a[k] = {}) : a[k]), o); t[last] = v; }
 function inp(label, path, type = 'text', extra = ''){
   const v = getPath(CAT, path); const rtl = /\.ar$/.test(path) ? ' dir="rtl"' : '';
   if (type === 'textarea') return `<label class="f ${extra}"><span>${label}</span><textarea data-k="${path}"${rtl}>${esc(v)}</textarea></label>`;
+  if (type === 'lines') return `<label class="f ${extra}"><span>${label} · one per line</span><textarea data-k="${path}" data-lines="1"${rtl} rows="4">${esc((v || []).join('\n'))}</textarea></label>`;
   if (type === 'check') return `<label class="chk ${extra}"><input type="checkbox" data-k="${path}" ${v ? 'checked' : ''}>${label}</label>`;
   const shown = /\.offer$/.test(path) && !v ? '' : (v ?? '');
   return `<label class="f ${extra}"><span>${label}</span><input type="${type}" data-k="${path}" value="${esc(shown)}"${/\.offer$/.test(path) ? ' placeholder="no offer"' : ''}${rtl}${type === 'number' ? ' min="0" inputmode="numeric"' : ''}></label>`;
 }
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.k; if (!k || !CAT) return;
-  const el = e.target; let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? 0 : Number(el.value)) : el.value;
+  const el = e.target; let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? 0 : Number(el.value)) : el.dataset.lines ? el.value.split('\n').map(x => x.trim()).filter(Boolean) : el.value;
   setPath(CAT, k, v); touch();
   if (/^(packages|perMeter)\.\d+\.(price|rate|offer)$/.test(k)) { if (!el.closest('#offerTable')) renderOffers(); updateWarn(); }
 });
@@ -343,14 +347,24 @@ function renderCatalog(){
   if (!CAT) return;
   // general
   $('featured').innerHTML = `<option value="">— none —</option>` + CAT.packages.map(p => `<option value="${esc(p.id)}" ${p.id === CAT.featured ? 'selected' : ''}>${esc(p.code)} · ${esc(p.name.en)}</option>`).join('');
-  $('depositPct').value = Math.round(CAT.deposit * 100); $('measureFee').value = CAT.measureFee;
+  $('depositPct').value = Math.round(CAT.deposit * 100); $('measureFee').value = CAT.measureFee; $('revisions').value = CAT.revisions ?? 2; $('extraRevision').value = CAT.extraRevision ?? 0;
+  CAT.files = CAT.files || { en: '', ar: '' }; CAT.notIncluded = CAT.notIncluded || { en: [], ar: [] };
+  $('genText').innerHTML = `<div class="fields">${inp('Files the client receives (English)', 'files.en', 'text', 'wide')}${inp('Files the client receives (Arabic)', 'files.ar', 'text', 'wide')}${inp('Not included (English)', 'notIncluded.en', 'lines')}${inp('Not included (Arabic)', 'notIncluded.ar', 'lines')}</div>`;
   // designs
   $('pkList').innerHTML = CAT.packages.map((p, i) => `<div class="item ${p.hidden ? 'hid' : ''}">
     <div class="hd"><b>${esc(p.code)} · ${esc(p.name.en)}</b>${p.hidden ? '<span class="mono muted">hidden</span>' : ''}${tools('packages', i)}</div>
     <div class="fields">
       ${inp('Code', `packages.${i}.code`)}${inp('Price (EGP)', `packages.${i}.price`, 'number')}${inp('Offer price (EGP)', `packages.${i}.offer`, 'number')}${inp('Delivery (working days)', `packages.${i}.days`, 'number')}
       ${inp('Name (English)', `packages.${i}.name.en`)}${inp('Name (Arabic)', `packages.${i}.name.ar`)}
-      ${inp('What is included (English)', `packages.${i}.scope.en`, 'textarea', 'wide')}${inp('What is included (Arabic)', `packages.${i}.scope.ar`, 'textarea', 'wide')}
+      ${inp('Short description (English)', `packages.${i}.scope.en`, 'textarea', 'wide')}${inp('Short description (Arabic)', `packages.${i}.scope.ar`, 'textarea', 'wide')}
+      ${inp('Number of 3D renders', `packages.${i}.renders`, 'number')}
+      <div class="limit wide fields" style="grid-column:1 / -1;padding:0">
+        <label class="f"><span>Price covers up to</span><input type="number" min="0" step="0.5" data-lim="${i}" data-limk="max" value="${p.limit ? p.limit.max : ''}" placeholder="no limit"></label>
+        <label class="f"><span>Unit</span><select data-lim="${i}" data-limk="unit"><option value="m2" ${!p.limit || p.limit.unit === 'm2' ? 'selected' : ''}>m² (room area)</option><option value="m" ${p.limit && p.limit.unit === 'm' ? 'selected' : ''}>m (wall width)</option></select></label>
+        <label class="f"><span>Extra per unit over the limit (EGP)</span><input type="number" min="0" step="50" data-lim="${i}" data-limk="rate" value="${p.extraRate || ''}"></label>
+      </div>
+      ${inp('Drawing sheets (English)', `packages.${i}.sheets.en`, 'lines')}${inp('Drawing sheets (Arabic)', `packages.${i}.sheets.ar`, 'lines')}
+      ${inp('What the client sends (English)', `packages.${i}.needs.en`, 'lines')}${inp('What the client sends (Arabic)', `packages.${i}.needs.ar`, 'lines')}
     </div>
     <div data-warn="packages.${i}">${warnPrice(p, 'price')}</div>
     ${inp('Design free if we build it', `packages.${i}.credit`, 'check')}${inp('Hide from the website', `packages.${i}.hidden`, 'check')}
@@ -362,6 +376,7 @@ function renderCatalog(){
       ${inp('Code', `perMeter.${i}.code`)}${inp('Price per m² (EGP)', `perMeter.${i}.rate`, 'number')}${inp('Offer per m² (EGP)', `perMeter.${i}.offer`, 'number')}${inp('Minimum area (m²)', `perMeter.${i}.min`, 'number')}${inp('Delivery (working days)', `perMeter.${i}.days`, 'number')}
       ${inp('Name (English)', `perMeter.${i}.name.en`)}${inp('Name (Arabic)', `perMeter.${i}.name.ar`)}
       ${inp('Description (English)', `perMeter.${i}.desc.en`, 'textarea', 'wide')}${inp('Description (Arabic)', `perMeter.${i}.desc.ar`, 'textarea', 'wide')}
+      ${inp('Included (English)', `perMeter.${i}.includes.en`, 'lines')}${inp('Included (Arabic)', `perMeter.${i}.includes.ar`, 'lines')}
     </div>
     <div data-warn="perMeter.${i}">${warnPrice(m, 'rate')}</div>
     ${inp('Hide from the website', `perMeter.${i}.hidden`, 'check')}
@@ -372,6 +387,7 @@ function renderCatalog(){
     <div class="fields">
       ${inp('Code', `execution.${i}.code`)}${inp('Name (English)', `execution.${i}.name.en`)}${inp('Name (Arabic)', `execution.${i}.name.ar`)}
       ${inp('Description (English)', `execution.${i}.desc.en`, 'textarea', 'wide')}${inp('Description (Arabic)', `execution.${i}.desc.ar`, 'textarea', 'wide')}
+      ${inp('Price shown (English), e.g. From 6,000 EGP / meter', `execution.${i}.priceNote.en`, 'text', 'wide')}${inp('Price shown (Arabic)', `execution.${i}.priceNote.ar`, 'text', 'wide')}
     </div>
     ${inp('Design free if we build it', `execution.${i}.credit`, 'check')}${inp('Hide from the website', `execution.${i}.hidden`, 'check')}
   </div>`).join('');
@@ -389,6 +405,11 @@ function saleState(){
 $('featured').addEventListener('change', e => { CAT.featured = e.target.value; touch(); });
 $('depositPct').addEventListener('input', e => { CAT.deposit = Math.min(100, Math.max(10, Number(e.target.value) || 50)) / 100; touch(); });
 $('measureFee').addEventListener('input', e => { CAT.measureFee = Math.max(0, Number(e.target.value) || 0); touch(); });
+$('revisions').addEventListener('input', e => { CAT.revisions = Math.max(0, Number(e.target.value) || 0); touch(); });
+$('extraRevision').addEventListener('input', e => { CAT.extraRevision = Math.max(0, Number(e.target.value) || 0); touch(); });
+document.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.lim; if (i == null || !CAT) return;
+  const p = CAT.packages[i], box = e.target.closest('.limit'), max = Number(box.querySelector('[data-limk=max]').value) || 0, unit = box.querySelector('[data-limk=unit]').value;
+  if (max > 0 && unit) p.limit = { max, unit }; else delete p.limit; p.extraRate = Number(box.querySelector('[data-limk=rate]').value) || 0; touch(); });
 
 function renderOffers(){
   const rows = [...CAT.packages.map((p, i) => ['packages', i, p, p.price, 'EGP']), ...CAT.perMeter.map((m, i) => ['perMeter', i, m, m.rate, 'EGP / m²'])];
