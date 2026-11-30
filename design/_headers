@@ -1,0 +1,24 @@
+# Cloudflare Pages response headers (static, no build step).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/
+  Link: <https://belalabouzeina.pages.dev/>; rel="canonical"
+
+/ar/
+  Link: <https://belalabouzeina.pages.dev/ar/>; rel="canonical"
+
+/admin/*
+  X-Frame-Options: DENY
+  X-Robots-Tag: noindex, nofollow
+
+/studio/*
+  X-Frame-Options: DENY
+  X-Robots-Tag: noindex, nofollow
+
+/o/*
+  X-Robots-Tag: noindex, nofollow
+
+/orders/*
+  X-Robots-Tag: noindex, nofollow

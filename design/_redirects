@@ -1,0 +1,4 @@
+# Arabic address of the site: same page, Arabic by default (see the script at the top of index.html).
+/ar     /ar/      301
+/ar/    /         200
+/ar/*   /:splat   200

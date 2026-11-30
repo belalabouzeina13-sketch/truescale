@@ -3,10 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Belal Abouzeina Design House</title>
-<meta name="description" content="Interior design and execution in Egypt: kitchens, dressing rooms, bathrooms and finishing works. Order your design online. The design is free when we build it.">
-<meta property="og:title" content="Belal Abouzeina Design House">
-<meta property="og:description" content="Designs, ordered like products. Choose, pay, send your plan.">
+<script>
+/* /ar/ is the Arabic address of this same page (Cloudflare serves it via _redirects).
+   Relative links there must still resolve from the site root, and each language gets its own canonical URL for Google. */
+window.AR_PATH = /^\/ar(\/|$)/.test(location.pathname);
+(function () {
+  var B = 'https://belalabouzeina.pages.dev/';
+  if (window.AR_PATH) { document.write('<base href="/">'); document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+  document.write('<link rel="canonical" href="' + (window.AR_PATH ? B + 'ar/' : B) + '">' +
+    '<link rel="alternate" hreflang="en" href="' + B + '"><link rel="alternate" hreflang="ar" href="' + B + 'ar/"><link rel="alternate" hreflang="x-default" href="' + B + '">');
+})();
+</script>
+<title>Belal Abouzeina Design House | Interior &amp; Kitchen Design in Cairo</title>
+<meta name="description" content="Interior design and execution in Cairo and the North Coast: kitchen, bathroom, dressing room, wardrobe and TV unit designs at fixed prices, 2D and 3D apartment design, technical drawings and finishing works. Order online; the design is free when we build it.">
+<meta property="og:title" content="Belal Abouzeina Design House | Interior &amp; Kitchen Design in Cairo">
+<meta property="og:description" content="Kitchen, bathroom, dressing room and full apartment design with fixed prices. Order online; free when we build it.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ar_EG">
 <meta name="theme-color" content="#efeae1">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
@@ -15,7 +28,6 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://belalabouzeina.pages.dev/">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -326,6 +338,8 @@ html[lang="en"] .inc summary{text-transform:uppercase;letter-spacing:.06em}
 .mrow .inc{grid-column:2 / 4}
 .pr .pn{display:block;font-size:14px;color:var(--ink);white-space:normal}
 @media (min-width:960px){.row .inc{grid-column:2 / 4;grid-row:2}}
+.about{max-width:72ch;font-size:17px;line-height:1.7}
+.about p{margin:0 0 14px}
 .credit{display:block;margin-top:8px;color:var(--red);font-family:var(--mono);font-size:12px;font-weight:600}
 html[lang="en"] .credit{text-transform:uppercase;letter-spacing:.06em}
 .credit-note{border:1.5px solid var(--red);color:var(--red);padding:10px 12px;font-weight:700;margin:0 0 12px;font-size:15px}
@@ -351,7 +365,7 @@ html[lang="en"] .credit{text-transform:uppercase;letter-spacing:.06em}
 
   <header class="hero">
     <div>
-      <h1 class="name"><span class="logo" aria-hidden="true"></span><span class="sr">Belal Abouzeina Design House · بلال أبوزينة ديزاين هاوس</span></h1>
+      <h1 class="name"><span class="logo" aria-hidden="true"></span><span class="sr" id="h1sr">Belal Abouzeina Design House: interior design, kitchen design and finishing in Cairo</span></h1>
       <p class="lede" data-t="lede"></p>
       <div class="paths" id="paths"></div>
     </div>
@@ -451,6 +465,11 @@ html[lang="en"] .credit{text-transform:uppercase;letter-spacing:.06em}
       <ol class="proc" id="proc"></ol>
     </section>
 
+    <section id="sa">
+      <div class="shead"><span class="no"></span><h2 data-t="hAbout"></h2></div>
+      <div class="about"><p data-t="about1"></p><p data-t="about2"></p></div>
+    </section>
+
     <section id="s5">
       <div class="shead"><span class="no">05</span><h2 data-t="h5"></h2></div>
       <ol class="notes" id="notes"></ol>
@@ -526,7 +545,7 @@ const T = {
     credit: "Design free if we build it", fLoc: "Location (city / area)", fRef: "Design order no. (if you have one)", areaOpt: "Approx. area (m², optional)",
     exSend: "Send request on WhatsApp", exCredit: "Ordered the design from us? Its fee is deducted from the execution price.",
     exNote: "We'll contact you to book the site visit (1,000 EGP, deducted from the contract if you go ahead) and send a quote.", waExec: "Hello, execution request {id}", lLoc: "Location", lRef: "Design order", errLoc: "Enter your location.",
-    cta: "See the schedule", submit: "Submit order", dWhat: "What you get", dRenders: "{n} realistic renders in 4K", dSize: "Covers up to {max} {u}; +{r} EGP for each extra {u}.", dSheets: "Drawing sheets", dIncl: "Included", dFiles: "Files you receive", dRev: "{n} rounds of revisions included; each extra round {r} EGP.", dNeeds: "What you send us", dNot: "Not included", uM2: "m²", uM: "meter", sizeL2: "Room size in m² (price covers up to {max} m²)", sizeLm: "Wall width in meters (price covers up to {max} m)", sizeShort: "Size", lOver: "Over {max} {u}: {n} × {r}", errSize: "Enter the size so we can price your design (or choose the site visit).", visitShort: "Final price after site visit", errBusy: "We are receiving a lot of orders right now. Please try again in a few minutes, or message us on WhatsApp.", errType: "Please attach JPG, PNG or PDF files.", errTotal: "Your files are too large together (20 MB max). Attach fewer plans, or send them on WhatsApp after ordering.", offer: "Offer", saleAll: "on all designs", until: "until {d}", loadErr: "Prices could not be loaded. Please refresh the page.", orderNo: "Order no.", sendExec: "Send request", sending: "Sending…", received: "Received", doneH: "Order received", doneP: "Thank you. We will confirm your payment on WhatsApp within 24 hours. Keep your order number.", doneExecH: "Request received", doneExecP: "Thank you. We will call you within 24 hours to book the site visit.", paidNow: "Paid now", doneWa: "Message us on WhatsApp", doneClose: "Close", waAbout: "Hello, about my order {id}", errSend: "Couldn't send your order. Check your connection and try again, or", sendWa: "send it on WhatsApp instead.", errBig: "Each file must be under 8 MB.", payNote2: "Transfer the deposit by InstaPay to the number above, attach the screenshot and submit your order.", navWork: "Work", navDesigns: "Designs", navMeter: "Per m²", navExec: "Execution", navHow: "How it works", navNotes: "Notes", pathDesign: "One room or piece: kitchen, bathroom, TV unit", pathApt: "A whole apartment or villa: 2D, 3D, technical", pathExec: "Build it: finishing, kitchens, bathrooms, wardrobes", fromP: "From {p}", figL: "Fig. 1 · Kitchen, plan view",
+    cta: "See the schedule", submit: "Submit order", seoTitle: "Belal Abouzeina Design House | Interior & Kitchen Design in Cairo", seoDesc: "Interior design and execution in Cairo and the North Coast: kitchen, bathroom, dressing room, wardrobe and TV unit designs at fixed prices, 2D and 3D apartment design, technical drawings and finishing works. Order online; the design is free when we build it.", seoH1: "Belal Abouzeina Design House: interior design, kitchen design and finishing in Cairo", hAbout: "About the studio", about1: "Belal Abouzeina Design House is an interior design and execution studio. We design kitchens, bathrooms, dressing rooms, wardrobes and TV units at fixed prices, and full apartments and villas in 2D, 3D and complete technical drawings with a bill of quantities, priced per square meter.", about2: "Every design comes with drawings your carpenter or contractor can build from: plans, elevations, cutting schedules, electrical and plumbing points, materials and 4K renders. Designs are delivered online anywhere in Egypt; we build in Greater Cairo (including New Cairo, Sheikh Zayed and 6th of October) and on the North Coast. When we build it for you, the design is free.", dWhat: "What you get", dRenders: "{n} realistic renders in 4K", dSize: "Covers up to {max} {u}; +{r} EGP for each extra {u}.", dSheets: "Drawing sheets", dIncl: "Included", dFiles: "Files you receive", dRev: "{n} rounds of revisions included; each extra round {r} EGP.", dNeeds: "What you send us", dNot: "Not included", uM2: "m²", uM: "meter", sizeL2: "Room size in m² (price covers up to {max} m²)", sizeLm: "Wall width in meters (price covers up to {max} m)", sizeShort: "Size", lOver: "Over {max} {u}: {n} × {r}", errSize: "Enter the size so we can price your design (or choose the site visit).", visitShort: "Final price after site visit", errBusy: "We are receiving a lot of orders right now. Please try again in a few minutes, or message us on WhatsApp.", errType: "Please attach JPG, PNG or PDF files.", errTotal: "Your files are too large together (20 MB max). Attach fewer plans, or send them on WhatsApp after ordering.", offer: "Offer", saleAll: "on all designs", until: "until {d}", loadErr: "Prices could not be loaded. Please refresh the page.", orderNo: "Order no.", sendExec: "Send request", sending: "Sending…", received: "Received", doneH: "Order received", doneP: "Thank you. We will confirm your payment on WhatsApp within 24 hours. Keep your order number.", doneExecH: "Request received", doneExecP: "Thank you. We will call you within 24 hours to book the site visit.", paidNow: "Paid now", doneWa: "Message us on WhatsApp", doneClose: "Close", waAbout: "Hello, about my order {id}", errSend: "Couldn't send your order. Check your connection and try again, or", sendWa: "send it on WhatsApp instead.", errBig: "Each file must be under 8 MB.", payNote2: "Transfer the deposit by InstaPay to the number above, attach the screenshot and submit your order.", navWork: "Work", navDesigns: "Designs", navMeter: "Per m²", navExec: "Execution", navHow: "How it works", navNotes: "Notes", pathDesign: "One room or piece: kitchen, bathroom, TV unit", pathApt: "A whole apartment or villa: 2D, 3D, technical", pathExec: "Build it: finishing, kitchens, bathrooms, wardrobes", fromP: "From {p}", figL: "Fig. 1 · Kitchen, plan view",
     h1: "Schedule of designs", p1: "Fixed price, order directly. Send your own dimensions, or we measure on site for 1,000 EGP.",
     colCode: "Code", colItem: "Item", colScope: "Scope", colPrice: "Price",
     h2: "Priced by area", p2: "Set your area on the scale and every price updates.",
@@ -571,7 +590,7 @@ const T = {
     credit: "التصميم ببلاش لو نفّذنا", fLoc: "المكان (المدينة / المنطقة)", fRef: "رقم طلب التصميم (لو عندك)", areaOpt: "المساحة تقريباً (م²، اختياري)",
     exSend: "ابعت الطلب واتساب", exCredit: "طلبت التصميم مننا؟ تمنه بيتخصم من سعر التنفيذ.",
     exNote: "هنتواصل معاك نحدد ميعاد المعاينة (١٬٠٠٠ ج.م وبتتخصم من العقد لو كمّلنا) ونبعتلك عرض السعر.", waExec: "أهلاً، طلب تنفيذ {id}", lLoc: "المكان", lRef: "طلب التصميم", errLoc: "اكتب مكانك.",
-    cta: "شوف الجدول", submit: "ابعت الطلب", dWhat: "هتستلم إيه", dRenders: "{n} صور واقعية بجودة 4K", dSize: "السعر لحد {max} {u}؛ +{r} ج.م لكل {u} زيادة.", dSheets: "اللوحات والرسومات", dIncl: "يشمل", dFiles: "الملفات اللي هتستلمها", dRev: "{n} تعديلات مشمولة؛ كل تعديل زيادة بـ {r} ج.م.", dNeeds: "محتاجين منك", dNot: "مش مشمول", uM2: "م²", uM: "متر", sizeL2: "مساحة الأوضة بالمتر المربع (السعر لحد {max} م²)", sizeLm: "عرض الحائط بالمتر (السعر لحد {max} متر)", sizeShort: "المقاس", lOver: "زيادة عن {max} {u}: {n} × {r}", errSize: "اكتب المقاس عشان نحسب السعر (أو اختار المعاينة).", visitShort: "السعر النهائي بعد المعاينة", errBusy: "فيه طلبات كتير دلوقتي. جرّب كمان كام دقيقة، أو كلمنا على واتساب.", errType: "أرفق ملفات JPG أو PNG أو PDF.", errTotal: "الملفات كبيرة مع بعض (أقصى حاجة ٢٠ ميجا). قلّل المخططات، أو ابعتها على واتساب بعد الطلب.", offer: "عرض", saleAll: "على كل التصاميم", until: "لحد {d}", loadErr: "الأسعار ما اتحمّلتش. حدّث الصفحة.", orderNo: "رقم الطلب", sendExec: "ابعت الطلب", sending: "جاري الإرسال…", received: "تم الاستلام", doneH: "طلبك وصل", doneP: "شكراً. هنأكد الدفع على واتساب خلال ٢٤ ساعة. احتفظ برقم الطلب.", doneExecH: "طلبك وصل", doneExecP: "شكراً. هنكلمك خلال ٢٤ ساعة نحدد ميعاد المعاينة.", paidNow: "المدفوع", doneWa: "كلمنا واتساب", doneClose: "إغلاق", waAbout: "أهلاً، بخصوص طلبي {id}", errSend: "الطلب ما اتبعتش. اتأكد من النت وجرّب تاني، أو", sendWa: "ابعته على واتساب.", errBig: "كل ملف لازم يكون أقل من ٨ ميجا.", payNote2: "حوّل العربون بإنستاباي على الرقم اللي فوق، أرفق صورة التحويل وابعت الطلب.", navWork: "شغلنا", navDesigns: "التصاميم", navMeter: "بالمتر", navExec: "التنفيذ", navHow: "الخطوات", navNotes: "ملاحظات", pathDesign: "أوضة أو قطعة واحدة: مطبخ، حمام، تليفزيون", pathApt: "شقة أو فيلا كاملة: 2D، 3D، تنفيذي", pathExec: "نفّذها معانا: تشطيبات، مطابخ، حمامات، دواليب", fromP: "من {p}", figL: "شكل ١ · مطبخ، مسقط أفقي",
+    cta: "شوف الجدول", submit: "ابعت الطلب", seoTitle: "بلال أبوزينة ديزاين هاوس | تصميم داخلي وتصميم مطابخ في القاهرة", seoDesc: "تصميم وتنفيذ ديكور داخلي في القاهرة والساحل الشمالي: تصميم مطابخ وحمامات وغرف ملابس ودواليب ووحدات تليفزيون بأسعار ثابتة، تصميم شقق 2D و3D، رسومات تنفيذية وتشطيبات. اطلب أونلاين، والتصميم ببلاش لو نفّذنا.", seoH1: "بلال أبوزينة ديزاين هاوس: تصميم داخلي وتصميم مطابخ وتشطيبات في القاهرة", hAbout: "عن الاستوديو", about1: "بلال أبوزينة ديزاين هاوس استوديو تصميم وتنفيذ ديكور داخلي. بنصمم مطابخ وحمامات وغرف ملابس ودواليب ووحدات تليفزيون بأسعار ثابتة، وشقق وفلل كاملة 2D و3D ورسومات تنفيذية كاملة بالمقايسة، بسعر المتر.", about2: "كل تصميم بييجي معاه رسومات يقدر النجار أو المقاول ينفّذ منها: مساقط، واجهات، جداول تقطيع، نقط كهرباء وسباكة، خامات، وصور 4K. التصميم أونلاين لأي مكان في مصر، والتنفيذ في القاهرة الكبرى (التجمع والشيخ زايد و٦ أكتوبر) والساحل الشمالي. ولو نفّذناه لك، التصميم ببلاش.", dWhat: "هتستلم إيه", dRenders: "{n} صور واقعية بجودة 4K", dSize: "السعر لحد {max} {u}؛ +{r} ج.م لكل {u} زيادة.", dSheets: "اللوحات والرسومات", dIncl: "يشمل", dFiles: "الملفات اللي هتستلمها", dRev: "{n} تعديلات مشمولة؛ كل تعديل زيادة بـ {r} ج.م.", dNeeds: "محتاجين منك", dNot: "مش مشمول", uM2: "م²", uM: "متر", sizeL2: "مساحة الأوضة بالمتر المربع (السعر لحد {max} م²)", sizeLm: "عرض الحائط بالمتر (السعر لحد {max} متر)", sizeShort: "المقاس", lOver: "زيادة عن {max} {u}: {n} × {r}", errSize: "اكتب المقاس عشان نحسب السعر (أو اختار المعاينة).", visitShort: "السعر النهائي بعد المعاينة", errBusy: "فيه طلبات كتير دلوقتي. جرّب كمان كام دقيقة، أو كلمنا على واتساب.", errType: "أرفق ملفات JPG أو PNG أو PDF.", errTotal: "الملفات كبيرة مع بعض (أقصى حاجة ٢٠ ميجا). قلّل المخططات، أو ابعتها على واتساب بعد الطلب.", offer: "عرض", saleAll: "على كل التصاميم", until: "لحد {d}", loadErr: "الأسعار ما اتحمّلتش. حدّث الصفحة.", orderNo: "رقم الطلب", sendExec: "ابعت الطلب", sending: "جاري الإرسال…", received: "تم الاستلام", doneH: "طلبك وصل", doneP: "شكراً. هنأكد الدفع على واتساب خلال ٢٤ ساعة. احتفظ برقم الطلب.", doneExecH: "طلبك وصل", doneExecP: "شكراً. هنكلمك خلال ٢٤ ساعة نحدد ميعاد المعاينة.", paidNow: "المدفوع", doneWa: "كلمنا واتساب", doneClose: "إغلاق", waAbout: "أهلاً، بخصوص طلبي {id}", errSend: "الطلب ما اتبعتش. اتأكد من النت وجرّب تاني، أو", sendWa: "ابعته على واتساب.", errBig: "كل ملف لازم يكون أقل من ٨ ميجا.", payNote2: "حوّل العربون بإنستاباي على الرقم اللي فوق، أرفق صورة التحويل وابعت الطلب.", navWork: "شغلنا", navDesigns: "التصاميم", navMeter: "بالمتر", navExec: "التنفيذ", navHow: "الخطوات", navNotes: "ملاحظات", pathDesign: "أوضة أو قطعة واحدة: مطبخ، حمام، تليفزيون", pathApt: "شقة أو فيلا كاملة: 2D، 3D، تنفيذي", pathExec: "نفّذها معانا: تشطيبات، مطابخ، حمامات، دواليب", fromP: "من {p}", figL: "شكل ١ · مطبخ، مسقط أفقي",
     h1: "جدول التصاميم", p1: "سعر ثابت، اطلب على طول. ابعت مقاساتك بنفسك، أو ناخدها في الموقع بـ ١٬٠٠٠ ج.م.",
     colCode: "الكود", colItem: "البند", colScope: "المحتوى", colPrice: "السعر",
     h2: "بالمساحة", p2: "حرّك المسطرة على مساحتك وكل الأسعار هتتحسب.",
@@ -612,6 +631,7 @@ const T = {
 
 const $ = id => document.getElementById(id);
 let lang = (() => { const q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'ar') return q;
+  if (window.AR_PATH) return 'ar'; if (location.pathname === '/' && location.hostname.endsWith('pages.dev')) return 'en';
   try { return localStorage.getItem('badhLang') || 'en'; } catch(e) { return 'en'; } })();
 let area = 100;
 const t = (k, v={}) => String(T[lang][k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x]);
@@ -667,7 +687,8 @@ function render(){
   const h = document.documentElement; h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
-  document.title = lang === 'ar' ? 'بلال أبوزينة ديزاين هاوس' : 'Belal Abouzeina Design House';
+  document.title = t('seoTitle'); const md = document.querySelector('meta[name=description]'); if (md) md.content = t('seoDesc');
+  $('h1sr').textContent = t('seoH1');
 
   $('pkList').innerHTML = pkgs().map(p => `
     <div class="row" id="${esc(p.id)}">${stamp(p.id)}
@@ -917,6 +938,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'plan') { const n = e.target.files.length; $('planL').textContent = n ? '✓ ' + t('planN',{n}) : t('attachPlan'); return; } if (e.target.id === 'shot') { const f = e.target.files[0]; $('shotL').textContent = f ? '✓ ' + f.name : t('attach'); $('woErr').hidden = true; if (f && cur) Analytics.track('add_payment_info', { currency: 'EGP', value: due(), items: [{ item_id: cur.code, item_name: cur.name.en }] }); } });
 document.addEventListener('click', e => {
   const lb = e.target.closest('[data-lang]');
+  if (lb && lb.dataset.lang !== lang && location.hostname.endsWith('pages.dev') && (location.pathname === '/' || window.AR_PATH)) { try { localStorage.setItem('badhLang', lb.dataset.lang); } catch(_){} Analytics.track('language_change', { language: lb.dataset.lang }); location.href = (lb.dataset.lang === 'ar' ? '/ar/' : '/') + location.hash; return; }
   if (lb) { lang = lb.dataset.lang; try { localStorage.setItem('badhLang', lang); } catch(_){} render(); Analytics.track('language_change', { language: lang }); return; }
   const nv = e.target.closest('#paths a, #nav a'); if (nv) Analytics.track('select_content', { content_type: nv.closest('#paths') ? 'entry_path' : 'menu', item_id: nv.getAttribute('href') });
   const wl = e.target.closest('#fab, #customWa, #doneWa, .tblock a[href*="wa.me"]'); if (wl) Analytics.track('contact', { method: 'whatsapp', link_id: wl.id || 'footer' });
@@ -972,6 +994,21 @@ function spy(){
   } }), { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('main section[id]:not([hidden])').forEach(s => spyObs.observe(s));
 }
+/* Business details for Google, built from the live price list so they never go stale. */
+function updateSchema(){
+  const el = document.querySelector('script[type="application/ld+json"]'); if (!el) return;
+  try {
+    const d = JSON.parse(el.textContent), B = 'https://belalabouzeina.pages.dev/';
+    d.url = window.AR_PATH ? B + 'ar/' : B;
+    d.areaServed = [{ '@type': 'City', name: 'Cairo' }, { '@type': 'City', name: 'Giza' }, { '@type': 'Place', name: 'North Coast, Egypt' }];
+    d.hasOfferCatalog = { '@type': 'OfferCatalog', name: lang === 'ar' ? 'خدمات التصميم والتنفيذ' : 'Design and execution services', itemListElement: [
+      ...CONFIG.packages.map(p => ({ '@type': 'Offer', price: effOf(p), priceCurrency: 'EGP', itemOffered: { '@type': 'Service', name: L(p.name) + (lang === 'ar' ? ' (تصميم)' : ' design'), description: L(p.scope) } })),
+      ...CONFIG.perMeter.map(m => ({ '@type': 'Offer', priceCurrency: 'EGP', priceSpecification: { '@type': 'UnitPriceSpecification', price: effOf(m), priceCurrency: 'EGP', unitText: 'm²' }, itemOffered: { '@type': 'Service', name: L(m.name), description: L(m.desc) } })),
+      ...CONFIG.execution.map(x => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: L(x.name), description: L(x.desc) } }))] };
+    if (CONFIG.instagram) d.sameAs = ['https://www.instagram.com/' + CONFIG.instagram];
+    el.textContent = JSON.stringify(d);
+  } catch (e) {}
+}
 async function boot(){
   render(); // draw the page frame right away so nothing jumps when prices arrive
   try {
@@ -983,6 +1020,7 @@ async function boot(){
       packages: vis(c.packages), perMeter: vis(c.perMeter), execution: vis(c.execution), portfolio: vis(c.portfolio) });
   } catch (e) { render(); $('pkList').innerHTML = `<p class="err">${esc(t('loadErr'))}</p>`; return; }
   render();
+  updateSchema();
   window.addEventListener('hashchange', deep);
   deep();
 }
