@@ -3,4 +3,4 @@ Allow: /
 Disallow: /studio/
 Disallow: /o/
 Disallow: /orders/
-Sitemap: https://belalabouzeina13-sketch.github.io/sitemap.xml
+Sitemap: https://belalabouzeina.pages.dev/sitemap.xml

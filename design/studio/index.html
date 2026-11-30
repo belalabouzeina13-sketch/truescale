@@ -124,8 +124,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => Math.round(n).toLocaleString('en-US') + ' EGP';
 const S = (() => { try { return JSON.parse(localStorage.getItem('bazStudio') || '{}'); } catch(e) { return {}; } })();
-$('token').value = S.token || ''; $('repo').value = S.repo || 'belalabouzeina13-sketch/belalabouzeina13-sketch.github.io';
-$('folder').value = S.folder ?? ''; $('branch').value = S.branch || 'main';
+$('token').value = S.token || ''; $('repo').value = S.repo || 'belalabouzeina13-sketch/truescale';
+$('folder').value = S.folder ?? 'design'; $('branch').value = S.branch || 'main';
 $('pass').value = S.pass || ''; $('remember').checked = !!S.pass;
 let files = [], masterCache = null;
 
