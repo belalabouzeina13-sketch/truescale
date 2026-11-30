@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<title>Studio — Belal Abouzeina Design House</title>
+<title>Studio · Belal Abouzeina Design House</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -42,7 +42,7 @@ details.help ol{padding-inline-start:20px;margin:6px 0}
 <body>
 <div class="sheet">
   <div class="strip">
-    <a href="../"><span class="monogram">BAZ</span><span class="mono">Studio — deliveries</span></a>
+    <a href="../"><span class="monogram">BAZ</span><span class="mono">Studio · deliveries</span></a>
   </div>
 
   <main>
@@ -65,7 +65,7 @@ details.help ol{padding-inline-start:20px;margin:6px 0}
         </div>
         <label class="fl"><span class="mono">Website folder in the repository (empty = top level)</span><input id="folder" spellcheck="false"></label>
         <label class="fl"><span class="mono">Studio passphrase</span><input id="pass" type="password" autocomplete="off"></label>
-        <p class="fine" style="margin:6px 0 0">Every unlock key is made from this passphrase. Use a long one you won't forget — if you change it, old orders can't be unlocked anymore.</p>
+        <p class="fine" style="margin:6px 0 0">Every unlock key is made from this passphrase. Use a long one you won't forget. If you change it, old orders can't be unlocked anymore.</p>
         <label class="chk"><input type="checkbox" id="remember"> Remember on this device</label>
         <div class="acts"><button class="btn" type="button" id="save"><span>Save & check</span></button></div>
         <div class="log" id="setLog" hidden></div>
@@ -86,7 +86,7 @@ details.help ol{padding-inline-start:20px;margin:6px 0}
         <label class="fl"><span class="mono">Order no.</span><input id="ref" placeholder="BAZ-XXXXX" spellcheck="false"></label>
         <label class="fl"><span class="mono">Client WhatsApp</span><input id="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr"></label>
       </div>
-      <label class="fl"><span class="mono">Title (client sees this)</span><input id="title" placeholder="Kitchen — K-01"></label>
+      <label class="fl"><span class="mono">Title (client sees this)</span><input id="title" placeholder="Kitchen K-01"></label>
       <div class="two">
         <label class="fl"><span class="mono">Total (EGP)</span><input id="total" type="number" inputmode="numeric" min="0"></label>
         <label class="fl"><span class="mono">Already paid (EGP)</span><input id="paid" type="number" inputmode="numeric" min="0"></label>
@@ -95,7 +95,7 @@ details.help ol{padding-inline-start:20px;margin:6px 0}
         <select id="mlang"><option value="ar">Arabic</option><option value="en">English</option></select></label>
       <label class="drop" id="drop"><input type="file" id="fileIn" multiple><span class="mono">+ Add final files (images, PDF, any file)</span></label>
       <div class="files" id="fileList"></div>
-      <p class="fine">Images and PDFs get a pixelated preview. All files are encrypted on this device before upload — the client can only open them with the unlock link.</p>
+      <p class="fine">Images and PDFs get a pixelated preview. All files are encrypted on this device before upload. The client can only open them with the unlock link.</p>
       <div class="err" id="err" hidden></div>
       <div class="acts"><button class="btn" type="button" id="publish"><span>Publish delivery</span><span>→</span></button></div>
       <div class="log" id="log" hidden></div>
@@ -148,10 +148,10 @@ const links = async id => { const raw = await Vault.orderKeyRaw(await master(), 
 const waNum = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '2' + d; return d; };
 const wa = (phone, text) => `https://wa.me/${waNum(phone)}?text=${encodeURIComponent(text)}`;
 const MSG = {
-  ar: { pv: (r, l, b) => `أهلاً 👋 تصميمك (${r}) جاهز!\nتقدر تعاينه هنا:\n${l}\n\nالباقي: ${b}. بعد ما تدفع الباقي بإنستاباي هبعتلك لينك تحميل الملفات كاملة.`,
-        ul: (r, l) => `تم استلام الدفع، شكراً! 🙏\nملفات (${r}) مفتوحة للتحميل هنا:\n${l}\n\nخلّي اللينك ده خاص بيك.` },
-  en: { pv: (r, l, b) => `Hi 👋 your design (${r}) is ready!\nPreview it here:\n${l}\n\nBalance: ${b}. Once you pay the balance by InstaPay I'll send your download link.`,
-        ul: (r, l) => `Payment received, thank you! 🙏\nYour files for ${r} are unlocked here:\n${l}\n\nPlease keep this link private.` }
+  ar: { pv: (r, l, b) => `أهلاً، تصميمك (${r}) جاهز!\nتقدر تعاينه هنا:\n${l}\n\nالباقي: ${b}. بعد ما تدفع الباقي بإنستاباي هبعتلك لينك تحميل الملفات كاملة.`,
+        ul: (r, l) => `تم استلام الدفع، شكراً.\nملفات (${r}) مفتوحة للتحميل هنا:\n${l}\n\nخلّي اللينك ده خاص بيك.` },
+  en: { pv: (r, l, b) => `Hi, your design (${r}) is ready!\nPreview it here:\n${l}\n\nBalance: ${b}. Once you pay the balance by InstaPay I'll send your download link.`,
+        ul: (r, l) => `Payment received, thank you.\nYour files for ${r} are unlocked here:\n${l}\n\nPlease keep this link private.` }
 };
 
 /* ---------- GitHub ---------- */
@@ -240,7 +240,7 @@ $('save').addEventListener('click', async () => {
     const r = await gh(''); if (!r.permissions?.push) throw new Error('This token cannot write to the repository.');
     log(L, '✓ GitHub OK');
     const chk = await studioCheck();
-    if (!chk) log(L, 'No passphrase set yet — it will be saved with your first delivery.');
+    if (!chk) log(L, 'No passphrase set yet. It will be saved with your first delivery.');
     else log(L, (await Vault.testCheck(await orderKey('_studio'), chk.check)) ? '✓ Passphrase matches' : '✗ Passphrase does NOT match the one used before.');
   } catch (e) { log(L, '✗ ' + e.message); }
 });
@@ -304,7 +304,7 @@ $('load').addEventListener('click', async () => {
     }))).filter(Boolean).sort((a, b) => b.created.localeCompare(a.created));
     if (!orders.length) { box.innerHTML = '<p class="fine">No deliveries yet.</p>'; return; }
     box.innerHTML = orders.map((o, i) => `<div class="order">
-      <div class="top"><b>${esc(o.ref)} — ${esc(o.title)}</b><span class="mono muted">${o.created.slice(0,10)}</span></div>
+      <div class="top"><b>${esc(o.ref)} · ${esc(o.title)}</b><span class="mono muted">${o.created.slice(0,10)}</span></div>
       <div class="mono muted">${o.files.length} files · balance ${money(o.total - o.paid)}${o.phone ? ' · ' + esc(o.phone) : ''}</div>
       <div class="acts">
         <button class="link" type="button" data-act="pv" data-i="${i}">Send preview</button>

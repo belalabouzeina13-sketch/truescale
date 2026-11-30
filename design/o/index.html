@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<title>Work order — Belal Abouzeina Design House</title>
+<title>Work order · Belal Abouzeina Design House</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
@@ -89,9 +89,9 @@
 
 <script>
 const T = {
-  en: { studio: "Belal Abouzeina — Design House", loading: "Loading work order…",
+  en: { studio: "Belal Abouzeina · Design House", loading: "Loading work order…",
     missH: "Work order not found", missP: "The link may be incomplete, or the work is still being uploaded. Try again in a few minutes.",
-    contact: "Contact on WhatsApp", locked: "Preview — locked", unlocked: "Paid — unlocked",
+    contact: "Contact on WhatsApp", locked: "Preview · locked", unlocked: "Paid · unlocked",
     files: "{n} files", pages: "{n} pages",
     decrypting: "Unlocking your files…", badKeyH: "This unlock link doesn't match.", badKeyP: "Make sure you opened the full link from WhatsApp. You can still see the preview.",
     payH: "Pay the balance", total: "Total", paid: "Paid", balance: "Balance",
@@ -102,9 +102,9 @@ const T = {
     msg: "Hello, I've paid the balance for work order {ref}: {amt}",
     dlH: "Your files", dlP: "Download your drawings and renders. Keep this link private.", dlAll: "Download all", dl: "Download", open: "Open",
     lockedFile: "Locked", preview: "PREVIEW" },
-  ar: { studio: "بلال أبوزينة — ديزاين هاوس", loading: "جاري تحميل الطلب…",
+  ar: { studio: "بلال أبوزينة · ديزاين هاوس", loading: "جاري تحميل الطلب…",
     missH: "الطلب مش موجود", missP: "ممكن اللينك يكون ناقص، أو الشغل لسه بيترفع. جرّب كمان كام دقيقة.",
-    contact: "كلمنا واتساب", locked: "معاينة — مقفول", unlocked: "مدفوع — مفتوح",
+    contact: "كلمنا واتساب", locked: "معاينة · مقفول", unlocked: "مدفوع · مفتوح",
     files: "{n} ملفات", pages: "{n} صفحات",
     decrypting: "جاري فتح الملفات…", badKeyH: "لينك الفتح ده مش مظبوط.", badKeyP: "اتأكد إنك فتحت اللينك كامل من واتساب. تقدر تشوف المعاينة برضه.",
     payH: "ادفع الباقي", total: "الإجمالي", paid: "المدفوع", balance: "الباقي",
@@ -136,7 +136,7 @@ function applyLang(){
 }
 
 function render(){
-  document.title = `${M.ref} — ${M.title}`;
+  document.title = `${M.ref} · ${M.title}`;
   $('ref').textContent = M.ref; $('title').textContent = M.title;
   const nImg = M.files.length;
   $('meta').textContent = `${t('files',{n:nImg})} · ${new Date(M.created).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB')}`;
