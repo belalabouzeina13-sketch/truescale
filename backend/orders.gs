@@ -14,7 +14,16 @@
  *
  * After any change to this code: Deploy → Manage deployments → Edit → Version: New version → Deploy
  * (the URL stays the same).
+ *
+ * BACK OFFICE (version 2):
+ *   - Run "setupAdmin" once. The log shows your back-office key: paste it into the back office
+ *     (belalabouzeina.pages.dev/admin/ → Settings). Run it again any time to replace the key.
+ *   - Visitor statistics: in the editor, Services (+) → "Google Analytics Data API" → Add.
+ *     Then put your Google Analytics PROPERTY ID (numbers only, from Admin → Property details)
+ *     in GA4_PROPERTY_ID below, save, and deploy a new version.
  */
+
+const GA4_PROPERTY_ID = '';
 
 const SHEET_NAME = 'BADH Orders';
 const FOLDER_NAME = 'BADH Orders — files';
@@ -51,6 +60,81 @@ function setup() {
   Logger.log('Folder: ' + DriveApp.getFolderById(props.getProperty('FOLDER_ID')).getUrl());
 }
 
+/** Run once to create (or replace) the back-office key. Copy it from the log. */
+function setupAdmin() {
+  const key = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+  PropertiesService.getScriptProperties().setProperty('ADMIN_KEY', key);
+  Logger.log('Back-office key (keep it private): ' + key);
+}
+
+function isAdmin(k) {
+  const key = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  return !!key && typeof k === 'string' && k.length === key.length && k === key;
+}
+
+/** Back-office requests: {action, key, ...} sent as text/plain POST. */
+function admin(d) {
+  if (!isAdmin(d.key)) return json({ ok: false, error: 'key' });
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('SHEET_ID')) setup();
+  const sh = SpreadsheetApp.openById(props.getProperty('SHEET_ID')).getSheets()[0];
+  if (d.action === 'orders') {
+    const values = sh.getDataRange().getValues();
+    const head = values.shift() || [];
+    const orders = values.map(function (r, i) {
+      const o = { row: i + 2 };
+      head.forEach(function (h, j) { o[h] = r[j] instanceof Date ? r[j].toISOString() : r[j]; });
+      return o;
+    });
+    return json({ ok: true, orders: orders, sheetUrl: SpreadsheetApp.openById(props.getProperty('SHEET_ID')).getUrl() });
+  }
+  if (d.action === 'status') {
+    if (STATUSES.indexOf(d.status) < 0) return json({ ok: false, error: 'status' });
+    const row = Number(d.row);
+    const col = HEADERS.indexOf('Status') + 1;
+    if (!(row >= 2 && row <= sh.getLastRow())) return json({ ok: false, error: 'row' });
+    if (String(sh.getRange(row, 2).getValue()) !== String(d.id)) return json({ ok: false, error: 'changed' });
+    sh.getRange(row, col).setValue(d.status);
+    return json({ ok: true });
+  }
+  if (d.action === 'stats') return json(stats(Number(d.days) || 30));
+  return json({ ok: false, error: 'action' });
+}
+
+/** Google Analytics numbers for the back office (cached 10 minutes). */
+function stats(days) {
+  days = Math.min(Math.max(days, 1), 365);
+  if (!GA4_PROPERTY_ID) return { ok: true, connected: false };
+  if (typeof AnalyticsData === 'undefined') return { ok: true, connected: false, error: 'service' };
+  const cache = CacheService.getScriptCache(), ck = 'stats' + days;
+  const hit = cache.get(ck);
+  if (hit) return JSON.parse(hit);
+  const prop = 'properties/' + GA4_PROPERTY_ID;
+  const range = [{ startDate: days + 'daysAgo', endDate: 'today' }];
+  function run(dims, mets, limit, orderBys) {
+    const r = AnalyticsData.Properties.runReport({ dateRanges: range, dimensions: dims.map(function (n) { return { name: n }; }),
+      metrics: mets.map(function (n) { return { name: n }; }), limit: limit || 50, orderBys: orderBys || [] }, prop);
+    return (r.rows || []).map(function (x) {
+      return (x.dimensionValues || []).map(function (v) { return v.value; })
+        .concat((x.metricValues || []).map(function (v) { return Number(v.value); }));
+    });
+  }
+  const byMetric = function (m) { return [{ metric: { metricName: m }, desc: true }]; };
+  let live = 0;
+  try { const rt = AnalyticsData.Properties.runRealtimeReport({ metrics: [{ name: 'activeUsers' }] }, prop);
+    live = rt.rows && rt.rows[0] ? Number(rt.rows[0].metricValues[0].value) : 0; } catch (_) {}
+  const out = { ok: true, connected: true, days: days, live: live,
+    totals: run([], ['activeUsers', 'newUsers', 'sessions', 'screenPageViews', 'averageSessionDuration', 'engagementRate'])[0] || [],
+    byDay: run(['date'], ['activeUsers', 'sessions'], 400, [{ dimension: { dimensionName: 'date' } }]),
+    byHour: run(['hour'], ['activeUsers'], 24, [{ dimension: { dimensionName: 'hour' } }]),
+    bySource: run(['sessionSource'], ['sessions'], 10, byMetric('sessions')),
+    byCity: run(['country', 'city'], ['activeUsers'], 12, byMetric('activeUsers')),
+    byDevice: run(['deviceCategory'], ['activeUsers'], 5, byMetric('activeUsers')),
+    events: run(['eventName'], ['eventCount'], 50, byMetric('eventCount')) };
+  cache.put(ck, JSON.stringify(out), 600);
+  return out;
+}
+
 function doGet() {
   return json({ ok: true, service: 'BADH Orders' });
 }
@@ -59,6 +143,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.action) return admin(d);
     if (d.website) return json({ ok: true }); // spam trap: humans never fill this hidden field
     const err = validate(d);
     if (err) return json({ ok: false, error: err });

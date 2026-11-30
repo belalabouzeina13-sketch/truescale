@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /studio/
+Disallow: /admin/
 Disallow: /o/
 Disallow: /orders/
 Sitemap: https://belalabouzeina.pages.dev/sitemap.xml

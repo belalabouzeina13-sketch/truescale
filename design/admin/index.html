@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>Back office · Belal Abouzeina Design House</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/sheet.css">
+<script src="../assets/contact.js"></script>
+<style>
+html,body{overflow-x:clip}
+.top{display:flex;align-items:center;gap:12px;border-bottom:1.5px solid var(--rule);padding-block:12px}
+.top .mono{white-space:nowrap}
+.top .who{margin-inline-start:auto;font-size:12px}
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:var(--paper);border-bottom:1.5px solid var(--rule);padding:8px 0;margin-bottom:22px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font-family:var(--mono);font-size:12px;font-weight:600;padding:7px 11px;border:1.5px solid transparent;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.tabs button .dot{display:inline-block;width:7px;height:7px;background:var(--red);margin-inline-start:6px;vertical-align:middle}
+.panel{padding-bottom:110px}
+.panel[hidden]{display:none}
+h2.sec{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2.sec small{font-family:var(--mono);font-size:12px;color:var(--ink-2);font-weight:500;text-transform:none;letter-spacing:0}
+.lead{color:var(--ink-2);margin:-4px 0 18px;max-width:70ch}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-bottom:22px}
+.kpi{border:1.5px solid var(--rule);padding:14px;background:var(--paper)}
+.kpi .k{font-family:var(--mono);font-size:11px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.kpi .v{font-family:var(--disp);font-size:28px;font-weight:800;line-height:1.15;margin-top:4px;font-stretch:110%}
+.kpi .s{font-size:13px;color:var(--ink-2)}
+.kpi.warn .v{color:var(--red)}
+.grid2{display:grid;gap:16px}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+.card{border:1.5px solid var(--rule);background:var(--paper);padding:16px;margin-bottom:16px;min-width:0}
+.card h3{margin:0 0 10px;font-size:16px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax{font-family:var(--mono);font-size:10px;fill:var(--ink-2)}
+.chart rect.b{fill:var(--ink)}
+.chart rect.b:hover,.chart rect.hit:hover+rect.b{fill:var(--red)}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--on-ink);font-family:var(--mono);font-size:12px;padding:5px 8px;white-space:nowrap}
+.hbar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:8px;align-items:center;padding:5px 0;font-size:14px;border-bottom:1px solid var(--hair)}
+.hbar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .bar{height:10px;background:var(--ink)}
+.hbar .val{font-family:var(--mono);font-size:12px;text-align:end}
+.empty{color:var(--ink-2);font-size:14px;padding:12px 0}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{font-family:var(--mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);text-align:start;padding:8px 6px;border-bottom:1.5px solid var(--rule);white-space:nowrap}
+table.t td{padding:9px 6px;border-bottom:1px solid var(--hair);vertical-align:top}
+table.t td.num{font-family:var(--mono);text-align:end;white-space:nowrap}
+.tw{overflow-x:auto;margin-inline:-16px;padding-inline:16px}
+.st{font-family:var(--mono);font-size:12px;border:1.5px solid var(--ink);background:var(--paper);padding:4px 6px}
+.st[data-s="New"]{border-color:var(--red);color:var(--red)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{font-family:var(--mono);font-size:12px;padding:5px 10px;border:1.5px solid var(--hair)}
+.chips button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--on-ink)}
+.search{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padding:6px 0;font-size:16px;width:100%;max-width:320px;margin-bottom:12px;outline:none}
+.det{background:var(--paper-2);font-size:13px}
+.det div{padding:2px 0}
+.det a{font-weight:600}
+.item{border:1.5px solid var(--rule);background:var(--paper);padding:14px;margin-bottom:12px}
+.item.hid{opacity:.55}
+.item .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.item .hd b{font-size:16px}
+.item .hd .tools{margin-inline-start:auto;display:flex;gap:4px}
+.tools button{font-family:var(--mono);font-size:12px;border:1.5px solid var(--hair);padding:4px 8px;min-width:32px}
+.tools button:hover{border-color:var(--ink)}
+.tools button.del{color:var(--red)}
+.fields{display:grid;gap:4px 14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.fields .wide{grid-column:1 / -1}
+.f{display:block;margin-top:8px}
+.f>span{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.f input[type=text],.f input[type=number],.f input[type=date],.f input[type=password],.f textarea,.f select{width:100%;border:0;border-bottom:1.5px solid var(--ink);background:transparent;padding:5px 0 6px;font-size:16px;outline:none;border-radius:0}
+.f textarea{min-height:44px;resize:vertical;font-size:15px}
+.f input:focus,.f textarea:focus{border-color:var(--red)}
+.f input[dir=rtl],.f textarea[dir=rtl]{font-family:"IBM Plex Sans Arabic",sans-serif}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}
+.chk input{accent-color:var(--red);width:18px;height:18px}
+.hint{font-size:12px;color:var(--ink-2);margin-top:3px}
+.hint.red{color:var(--red);font-weight:600}
+.addbar{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 20px}
+.gal{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.gal .item img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--paper-2);margin-bottom:6px}
+.gal .new{outline:2px solid var(--red)}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--ink);color:var(--on-ink);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.savebar[hidden]{display:none}
+.savebar .msg{font-size:14px;flex:1;min-width:180px}
+.savebar .btn{min-height:44px;background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.savebar .btn.out{background:transparent;color:var(--on-ink);border-color:var(--on-ink)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:70;background:var(--ink);color:var(--on-ink);padding:10px 16px;font-size:14px;max-width:90vw}
+.lock{max-width:520px}
+.linkbtns{display:flex;gap:10px;flex-wrap:wrap}
+.linkbtns .btn{min-height:44px;font-size:14px}
+.err{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="top">
+    <a href="../" style="text-decoration:none;display:flex;gap:10px;align-items:center"><span class="monogram">BADH</span><span class="mono">Back office</span></a>
+    <span class="who mono muted" id="where"></span>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+
+  <!-- OVERVIEW -->
+  <section class="panel" id="p-overview">
+    <h2 class="sec">Overview <small id="ovRange"></small></h2>
+    <div id="ovBody"></div>
+  </section>
+
+  <!-- ORDERS -->
+  <section class="panel" id="p-orders" hidden>
+    <h2 class="sec">Orders <small id="ordCount"></small></h2>
+    <p class="lead">Check each payment screenshot against your InstaPay app, then set the status. Changes save straight to your Google Sheet.</p>
+    <div class="chips" id="ordChips"></div>
+    <input class="search" id="ordSearch" type="search" placeholder="Search name, phone, order no.">
+    <div id="ordBody"></div>
+  </section>
+
+  <!-- DESIGNS -->
+  <section class="panel" id="p-designs" hidden>
+    <h2 class="sec">Designs <small>fixed price</small></h2>
+    <p class="lead">Edit prices, names and descriptions in English and Arabic. "Offer price" shows the old price crossed out with a red discount tag.</p>
+    <div class="card">
+      <div class="fields">
+        <label class="f"><span>Stamp "From the latest video" on</span><select id="featured"></select></label>
+        <label class="f"><span>Deposit paid upfront (%)</span><input type="number" id="depositPct" min="10" max="100" step="5"></label>
+        <label class="f"><span>Site measurement fee (EGP)</span><input type="number" id="measureFee" min="0" step="50"></label>
+      </div>
+    </div>
+    <div id="pkList"></div>
+    <div class="addbar"><button class="btn out" type="button" data-add="packages">+ Add a design</button></div>
+  </section>
+
+  <!-- PER M2 + EXECUTION -->
+  <section class="panel" id="p-services" hidden>
+    <h2 class="sec">Per m² <small>priced by area</small></h2>
+    <div id="m2List"></div>
+    <div class="addbar"><button class="btn out" type="button" data-add="perMeter">+ Add a per-m² service</button></div>
+    <h2 class="sec">Execution <small>priced after site visit</small></h2>
+    <div id="exList"></div>
+    <div class="addbar"><button class="btn out" type="button" data-add="execution">+ Add an execution service</button></div>
+  </section>
+
+  <!-- OFFERS -->
+  <section class="panel" id="p-offers" hidden>
+    <h2 class="sec">Offers &amp; discounts</h2>
+    <p class="lead">A site-wide offer applies to every design and per-m² service that has no offer price of its own. It switches off by itself after the end date.</p>
+    <div class="card">
+      <h3>Site-wide offer</h3>
+      <div class="fields">
+        <label class="f"><span>Discount (%) · 0 = off</span><input type="number" id="salePct" min="0" max="90" step="5"></label>
+        <label class="f"><span>Ends on (optional)</span><input type="date" id="saleEnds"></label>
+        <label class="f"><span>Label (English)</span><input type="text" id="saleEn" placeholder="e.g. Ramadan offer"></label>
+        <label class="f"><span>Label (Arabic)</span><input type="text" id="saleAr" dir="rtl" placeholder="مثلاً: عرض رمضان"></label>
+      </div>
+      <p class="hint" id="saleState"></p>
+    </div>
+    <div class="card">
+      <h3>Offer price per item</h3>
+      <p class="hint" style="margin-top:-4px">Type a new price, or a % to calculate it. Leave empty for no offer.</p>
+      <div class="tw"><table class="t" id="offerTable"></table></div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="panel" id="p-gallery" hidden>
+    <h2 class="sec">Gallery <small id="galCount"></small></h2>
+    <p class="lead">Upload renders from your phone or computer; they are resized automatically so the site stays fast. The first 9 show on computers before "Show all".</p>
+    <div class="addbar"><label class="btn" style="cursor:pointer">+ Upload images<input type="file" id="galUp" accept="image/*" multiple hidden></label></div>
+    <div class="gal" id="galList"></div>
+  </section>
+
+  <!-- DELIVERIES -->
+  <section class="panel" id="p-deliveries" hidden>
+    <h2 class="sec">Deliveries</h2>
+    <p class="lead">Upload finished work as a locked, blurred preview, and send the unlock link once the balance is paid.</p>
+    <div class="linkbtns"><a class="btn" href="../studio/"><span>Open the delivery studio</span><span>→</span></a></div>
+  </section>
+
+  <!-- STATS -->
+  <section class="panel" id="p-stats" hidden>
+    <h2 class="sec">Visitors <small id="stRange"></small></h2>
+    <div class="chips" id="stDays"></div>
+    <div id="stBody"></div>
+    <h2 class="sec" style="margin-top:26px">Clicks &amp; replays</h2>
+    <p class="lead">Microsoft Clarity shows where people tap (heatmaps) and lets you watch replays of visits. Search a replay by order number with the filter "order".</p>
+    <div class="linkbtns" id="clarityLinks"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="panel" id="p-settings" hidden>
+    <h2 class="sec">Settings</h2>
+    <div class="card lock">
+      <h3>Orders, finances &amp; visitors</h3>
+      <label class="f"><span>Back-office key (from Google Apps Script → setupAdmin)</span><input type="password" id="orderKey" autocomplete="off"></label>
+      <p class="hint">Opens your orders and statistics. Stored only on this device.</p>
+    </div>
+    <div class="card lock">
+      <h3>Prices, services &amp; gallery</h3>
+      <label class="f"><span>GitHub key</span><input type="password" id="ghToken" autocomplete="off" spellcheck="false"></label>
+      <p class="hint">GitHub → Settings → Developer settings → Fine-grained tokens → Generate. Repository access: only <code>truescale</code>. Permissions → Contents: Read and write. Stored only on this device.</p>
+      <details style="margin-top:10px"><summary class="mono muted" style="cursor:pointer">Advanced</summary>
+        <label class="f"><span>Repository</span><input type="text" id="ghRepo" spellcheck="false"></label>
+        <label class="f"><span>Branch the website is served from</span><input type="text" id="ghBranch" spellcheck="false"></label>
+      </details>
+    </div>
+    <div class="addbar"><button class="btn" type="button" id="saveSettings"><span>Save &amp; connect</span></button><button class="btn out" type="button" id="forget"><span>Forget keys on this device</span></button></div>
+    <p class="err" id="setMsg" hidden></p>
+    <h3 style="margin-top:24px">Version history</h3>
+    <p class="lead">Every save of prices, services and gallery is kept. Restore one, then press Save to put it live.</p>
+    <div id="history"><p class="empty">Connect GitHub to see the history.</p></div>
+  </section>
+</div>
+
+<div class="savebar" id="savebar" hidden>
+  <span class="msg" id="saveMsg">You have unsaved changes.</span>
+  <button class="btn out" type="button" id="discard"><span>Discard</span></button>
+  <button class="btn" type="button" id="save"><span>Save &amp; publish</span></button>
+</div>
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ============ basics ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => Math.round(Number(n) || 0).toLocaleString('en-US');
+const egp = n => num(n) + ' EGP';
+const CAT_PATH = 'design/data/catalog.json', WORK_DIR = 'design/work/';
+const STATUSES = ['New', 'Payment confirmed', 'In progress', 'Delivered', 'Balance paid', 'Cancelled'];
+const PAID = ['Payment confirmed', 'In progress', 'Delivered', 'Balance paid'];
+const S = (() => { try { return JSON.parse(localStorage.getItem('badhAdmin') || '{}'); } catch (e) { return {}; } })();
+const defBranch = location.hostname.split('.')[0] === 'polish' ? 'polish' : 'main';
+const cfg = () => ({ token: S.token || '', key: S.key || '', repo: S.repo || 'belalabouzeina13-sketch/truescale', branch: S.branch || defBranch });
+function store(){ try { localStorage.setItem('badhAdmin', JSON.stringify(S)); } catch (e) {} }
+function toast(m, ms = 3500){ const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+function slug(s){ return String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'item'; }
+
+/* ============ tabs ============ */
+const TABS = [['overview','Overview'],['orders','Orders'],['designs','Designs'],['services','Per m² & execution'],['offers','Offers'],['gallery','Gallery'],['deliveries','Deliveries'],['stats','Visitors'],['settings','Settings']];
+function showTab(id){
+  TABS.forEach(([t]) => { $('p-' + t).hidden = t !== id; });
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === id));
+  history.replaceState(null, '', '#' + id);
+  if (id === 'orders' || id === 'overview') loadOrders();
+  if (id === 'stats' || id === 'overview') loadStats();
+  if (id === 'settings') loadHistory();
+  window.scrollTo(0, 0);
+}
+$('tabs').innerHTML = TABS.map(([t, n]) => `<button type="button" role="tab" data-tab="${t}">${n}${t === 'designs' || t === 'services' || t === 'offers' || t === 'gallery' ? '<span class="dot" hidden></span>' : ''}</button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+
+/* ============ Apps Script (orders, finances, visitors) ============ */
+async function api(action, extra = {}){
+  const c = cfg();
+  if (!CONTACT.orderEndpoint) throw new Error('The order inbox is not connected.');
+  if (!c.key) throw new Error('Add your back-office key in Settings.');
+  const r = await fetch(CONTACT.orderEndpoint, { method: 'POST', body: JSON.stringify({ action, key: c.key, ...extra }) });
+  const d = await r.json();
+  if (!d.ok) throw new Error(d.error === 'key' ? 'The back-office key is wrong. Check Settings.' : d.error === 'action' ? 'Update the Google Apps Script to the latest version (Deploy → Manage deployments → Edit → New version).' : 'Error: ' + d.error);
+  return d;
+}
+
+/* ============ GitHub (catalog + images) ============ */
+async function gh(path, opts = {}){
+  const c = cfg();
+  if (!c.token) throw new Error('Add your GitHub key in Settings.');
+  const r = await fetch(`https://api.github.com/repos/${c.repo}${path}`, { ...opts, headers: { Authorization: `Bearer ${c.token}`, Accept: opts.raw ? 'application/vnd.github.raw' : 'application/vnd.github+json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (!r.ok) { const e = new Error(r.status === 401 ? 'The GitHub key is wrong or expired. Check Settings.' : r.status === 404 ? 'Not found on GitHub (check repository and branch in Settings).' : `GitHub error ${r.status}`); e.status = r.status; throw e; }
+  return opts.raw ? r.text() : r.json();
+}
+function b64(buf){ const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+const utf8b64 = str => b64(new TextEncoder().encode(str));
+async function commit(entries, message){
+  const br = cfg().branch;
+  for (let i = 0; i < 3; i++) {
+    const ref = await gh(`/git/ref/heads/${br}`), head = await gh(`/git/commits/${ref.object.sha}`);
+    const tree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree: entries }) });
+    const cm = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [ref.object.sha] }) });
+    try { await gh(`/git/refs/heads/${br}`, { method: 'PATCH', body: JSON.stringify({ sha: cm.sha }) }); return cm.sha; }
+    catch (e) { if (e.status !== 422 || i === 2) throw e; }
+  }
+}
+
+/* ============ catalog state ============ */
+let CAT = null, SAVED = '', pendingImgs = {}; // src -> Blob for new uploads
+const dirty = () => CAT && JSON.stringify(CAT) !== SAVED;
+async function loadCatalog(){
+  let txt;
+  try { txt = cfg().token ? await gh(`/contents/${CAT_PATH}?ref=${cfg().branch}`, { raw: true }) : await (await fetch('../data/catalog.json', { cache: 'no-cache' })).text(); }
+  catch (e) { txt = await (await fetch('../data/catalog.json', { cache: 'no-cache' })).text(); toast(e.message); }
+  CAT = JSON.parse(txt); SAVED = JSON.stringify(CAT); pendingImgs = {};
+  renderCatalog();
+}
+function touch(){ const d = dirty(); $('savebar').hidden = !d; document.querySelectorAll('#tabs .dot').forEach(x => x.hidden = !d); if (d) $('saveMsg').textContent = cfg().token ? 'You have unsaved changes.' : 'Unsaved changes. Add your GitHub key in Settings to save.'; }
+window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---- generic field binding: data-k="packages.0.price" ---- */
+function getPath(o, p){ return p.split('.').reduce((a, k) => a == null ? a : a[k], o); }
+function setPath(o, p, v){ const ks = p.split('.'), last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
+function inp(label, path, type = 'text', extra = ''){
+  const v = getPath(CAT, path); const rtl = /\.ar$/.test(path) ? ' dir="rtl"' : '';
+  if (type === 'textarea') return `<label class="f ${extra}"><span>${label}</span><textarea data-k="${path}"${rtl}>${esc(v)}</textarea></label>`;
+  if (type === 'check') return `<label class="chk ${extra}"><input type="checkbox" data-k="${path}" ${v ? 'checked' : ''}>${label}</label>`;
+  const shown = /\.offer$/.test(path) && !v ? '' : (v ?? '');
+  return `<label class="f ${extra}"><span>${label}</span><input type="${type}" data-k="${path}" value="${esc(shown)}"${/\.offer$/.test(path) ? ' placeholder="no offer"' : ''}${rtl}${type === 'number' ? ' min="0" inputmode="numeric"' : ''}></label>`;
+}
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k || !CAT) return;
+  const el = e.target; let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? 0 : Number(el.value)) : el.value;
+  setPath(CAT, k, v); touch();
+  if (/^(packages|perMeter)\.\d+\.(price|rate|offer)$/.test(k)) { if (!el.closest('#offerTable')) renderOffers(); updateWarn(); }
+});
+
+function tools(list, i){ return `<span class="tools"><button type="button" data-mv="${list}.${i}.-1" aria-label="Move up">↑</button><button type="button" data-mv="${list}.${i}.1" aria-label="Move down">↓</button><button type="button" class="del" data-del="${list}.${i}">Delete</button></span>`; }
+function warnPrice(x, rateField){
+  const base = x[rateField], off = x.offer;
+  if (!(base > 0)) return '<p class="hint red">Price must be more than 0.</p>';
+  if (off && off >= base) return '<p class="hint red">Offer price must be lower than the price.</p>';
+  if (off) return `<p class="hint">On the site: <s>${num(base)}</s> ${egp(off)} · −${Math.round((1 - off / base) * 100)}%</p>`;
+  return '';
+}
+function updateWarn(){ document.querySelectorAll('[data-warn]').forEach(el => { const [list, i] = el.dataset.warn.split('.'); el.innerHTML = warnPrice(CAT[list][i], list === 'perMeter' ? 'rate' : 'price'); }); }
+
+function renderCatalog(){
+  if (!CAT) return;
+  // general
+  $('featured').innerHTML = `<option value="">— none —</option>` + CAT.packages.map(p => `<option value="${esc(p.id)}" ${p.id === CAT.featured ? 'selected' : ''}>${esc(p.code)} · ${esc(p.name.en)}</option>`).join('');
+  $('depositPct').value = Math.round(CAT.deposit * 100); $('measureFee').value = CAT.measureFee;
+  // designs
+  $('pkList').innerHTML = CAT.packages.map((p, i) => `<div class="item ${p.hidden ? 'hid' : ''}">
+    <div class="hd"><b>${esc(p.code)} · ${esc(p.name.en)}</b>${p.hidden ? '<span class="mono muted">hidden</span>' : ''}${tools('packages', i)}</div>
+    <div class="fields">
+      ${inp('Code', `packages.${i}.code`)}${inp('Price (EGP)', `packages.${i}.price`, 'number')}${inp('Offer price (EGP)', `packages.${i}.offer`, 'number')}${inp('Delivery (working days)', `packages.${i}.days`, 'number')}
+      ${inp('Name (English)', `packages.${i}.name.en`)}${inp('Name (Arabic)', `packages.${i}.name.ar`)}
+      ${inp('What is included (English)', `packages.${i}.scope.en`, 'textarea', 'wide')}${inp('What is included (Arabic)', `packages.${i}.scope.ar`, 'textarea', 'wide')}
+    </div>
+    <div data-warn="packages.${i}">${warnPrice(p, 'price')}</div>
+    ${inp('Design free if we build it', `packages.${i}.credit`, 'check')}${inp('Hide from the website', `packages.${i}.hidden`, 'check')}
+  </div>`).join('');
+  // per m2
+  $('m2List').innerHTML = CAT.perMeter.map((m, i) => `<div class="item ${m.hidden ? 'hid' : ''}">
+    <div class="hd"><b>${esc(m.code)} · ${esc(m.name.en)}</b>${m.hidden ? '<span class="mono muted">hidden</span>' : ''}${tools('perMeter', i)}</div>
+    <div class="fields">
+      ${inp('Code', `perMeter.${i}.code`)}${inp('Price per m² (EGP)', `perMeter.${i}.rate`, 'number')}${inp('Offer per m² (EGP)', `perMeter.${i}.offer`, 'number')}${inp('Minimum area (m²)', `perMeter.${i}.min`, 'number')}${inp('Delivery (working days)', `perMeter.${i}.days`, 'number')}
+      ${inp('Name (English)', `perMeter.${i}.name.en`)}${inp('Name (Arabic)', `perMeter.${i}.name.ar`)}
+      ${inp('Description (English)', `perMeter.${i}.desc.en`, 'textarea', 'wide')}${inp('Description (Arabic)', `perMeter.${i}.desc.ar`, 'textarea', 'wide')}
+    </div>
+    <div data-warn="perMeter.${i}">${warnPrice(m, 'rate')}</div>
+    ${inp('Hide from the website', `perMeter.${i}.hidden`, 'check')}
+  </div>`).join('');
+  // execution
+  $('exList').innerHTML = CAT.execution.map((x, i) => `<div class="item ${x.hidden ? 'hid' : ''}">
+    <div class="hd"><b>${esc(x.code)} · ${esc(x.name.en)}</b>${x.hidden ? '<span class="mono muted">hidden</span>' : ''}${tools('execution', i)}</div>
+    <div class="fields">
+      ${inp('Code', `execution.${i}.code`)}${inp('Name (English)', `execution.${i}.name.en`)}${inp('Name (Arabic)', `execution.${i}.name.ar`)}
+      ${inp('Description (English)', `execution.${i}.desc.en`, 'textarea', 'wide')}${inp('Description (Arabic)', `execution.${i}.desc.ar`, 'textarea', 'wide')}
+    </div>
+    ${inp('Design free if we build it', `execution.${i}.credit`, 'check')}${inp('Hide from the website', `execution.${i}.hidden`, 'check')}
+  </div>`).join('');
+  // offers
+  $('salePct').value = CAT.sale.percent || 0; $('saleEnds').value = CAT.sale.ends || ''; $('saleEn').value = CAT.sale.label.en || ''; $('saleAr').value = CAT.sale.label.ar || '';
+  saleState(); renderOffers(); renderGallery(); touch();
+}
+function saleState(){
+  const s = CAT.sale, today = new Date().toISOString().slice(0, 10);
+  $('saleState').textContent = !(s.percent > 0) ? 'No site-wide offer running.' : s.ends && s.ends < today ? `Ended on ${s.ends}. It is no longer shown.` : `Running: −${s.percent}% on everything without its own offer price${s.ends ? ', until ' + s.ends : ''}.`;
+}
+['salePct','saleEnds','saleEn','saleAr'].forEach(id => $(id).addEventListener('input', () => {
+  CAT.sale.percent = Math.min(90, Math.max(0, Number($('salePct').value) || 0)); CAT.sale.ends = $('saleEnds').value; CAT.sale.label.en = $('saleEn').value; CAT.sale.label.ar = $('saleAr').value; saleState(); touch();
+}));
+$('featured').addEventListener('change', e => { CAT.featured = e.target.value; touch(); });
+$('depositPct').addEventListener('input', e => { CAT.deposit = Math.min(100, Math.max(10, Number(e.target.value) || 50)) / 100; touch(); });
+$('measureFee').addEventListener('input', e => { CAT.measureFee = Math.max(0, Number(e.target.value) || 0); touch(); });
+
+function renderOffers(){
+  const rows = [...CAT.packages.map((p, i) => ['packages', i, p, p.price, 'EGP']), ...CAT.perMeter.map((m, i) => ['perMeter', i, m, m.rate, 'EGP / m²'])];
+  $('offerTable').innerHTML = `<tr><th>Item</th><th style="text-align:end">Price</th><th>Offer price</th><th>or % off</th><th style="text-align:end">On the site</th></tr>` +
+    rows.map(([l, i, x, base, u]) => { const pct = x.offer ? Math.round((1 - x.offer / base) * 100) : '';
+      return `<tr><td>${esc(x.code)} · ${esc(x.name.en)}</td><td class="num">${num(base)} ${u}</td>
+      <td><label class="f" style="margin:0"><input type="number" min="0" data-k="${l}.${i}.offer" value="${x.offer || ''}" placeholder="—" style="max-width:110px"></label></td>
+      <td><label class="f" style="margin:0"><input type="number" min="0" max="90" data-pct="${l}.${i}" value="${pct}" placeholder="—" style="max-width:70px"></label></td>
+      <td class="num">${x.offer && x.offer < base ? `<s>${num(base)}</s> ${num(x.offer)}` : num(base)}</td></tr>`; }).join('');
+}
+document.addEventListener('change', e => {
+  const p = e.target.dataset && e.target.dataset.pct; if (!p) return;
+  const [l, i] = p.split('.'), x = CAT[l][i], base = l === 'perMeter' ? x.rate : x.price, pct = Number(e.target.value) || 0;
+  x.offer = pct > 0 && pct < 100 ? Math.round(base * (1 - pct / 100) / (base >= 500 ? 50 : 1)) * (base >= 500 ? 50 : 1) : 0;
+  renderOffers(); renderCatalog(); touch();
+});
+
+/* ---- add / move / delete ---- */
+document.addEventListener('click', async e => {
+  const mv = e.target.closest('[data-mv]'), del = e.target.closest('[data-del]'), add = e.target.closest('[data-add]');
+  if (mv) { const [l, i, d] = mv.dataset.mv.split('.'); const a = CAT[l], j = +i + +d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; renderCatalog(); return; }
+  if (del) { const [l, i] = del.dataset.del.split('.'); const x = CAT[l][i]; const name = l === 'portfolio' ? (x.en || x.src) : `${x.code} · ${x.name.en}`;
+    if (!confirm(`Delete "${name}"? (Tip: "Hide from the website" keeps it for later.)`)) return;
+    CAT[l].splice(+i, 1); if (l === 'packages' && CAT.featured === x.id) CAT.featured = ''; renderCatalog(); return; }
+  if (add) { const l = add.dataset.add, n = CAT[l].length + 1, ids = new Set([...CAT.packages, ...CAT.perMeter, ...CAT.execution].map(x => x.id));
+    let id = l + '-' + Date.now().toString(36); while (ids.has(id)) id += 'x';
+    if (l === 'packages') CAT.packages.push({ id, code: 'N-0' + n, price: 1000, days: 4, credit: false, hidden: true, offer: 0, name: { en: 'New design', ar: 'تصميم جديد' }, scope: { en: '', ar: '' } });
+    if (l === 'perMeter') CAT.perMeter.push({ id, code: 'P-' + n, rate: 100, min: 50, days: 7, hidden: true, offer: 0, name: { en: 'New service', ar: 'خدمة جديدة' }, desc: { en: '', ar: '' } });
+    if (l === 'execution') CAT.execution.push({ id, code: 'X-' + n, credit: false, hidden: true, name: { en: 'New service', ar: 'خدمة جديدة' }, desc: { en: '', ar: '' } });
+    renderCatalog(); toast('Added at the bottom as hidden. Fill it in, untick "Hide", then save.'); return; }
+});
+
+/* ---- gallery ---- */
+function renderGallery(){
+  const opts = [...CAT.packages.map(p => [p.id, `${p.code} · ${p.name.en}`]), ...CAT.perMeter.map(m => [m.id, `${m.code} · ${m.name.en}`])];
+  $('galCount').textContent = `${CAT.portfolio.filter(w => !w.hidden).length} shown`;
+  $('galList').innerHTML = CAT.portfolio.map((w, i) => `<div class="item ${w.hidden ? 'hid' : ''} ${pendingImgs[w.src] ? 'new' : ''}">
+    <img src="${pendingImgs[w.src] ? pendingImgs[w.src].url : '../' + esc(w.src)}" alt="" loading="lazy">
+    <div class="hd"><span class="mono muted">${i + 1}${pendingImgs[w.src] ? ' · new' : ''}</span>${tools('portfolio', i)}</div>
+    ${inp('Caption (English)', `portfolio.${i}.en`)}${inp('Caption (Arabic)', `portfolio.${i}.ar`)}
+    <label class="f"><span>"Order a design like this" opens</span><select data-k="portfolio.${i}.order">${opts.map(([v, n]) => `<option value="${esc(v)}" ${v === w.order ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="" ${!w.order ? 'selected' : ''}>— no button —</option></select></label>
+    ${inp('Hide from the website', `portfolio.${i}.hidden`, 'check')}
+  </div>`).join('');
+}
+document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.k) { setPath(CAT, e.target.dataset.k, e.target.value); touch(); } });
+$('galUp').addEventListener('change', async e => {
+  const files = Array.from(e.target.files); e.target.value = '';
+  for (const f of files) {
+    try {
+      const bm = await createImageBitmap(f), k = Math.min(1, 1400 / Math.max(bm.width, bm.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+      c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+      const src = `work/${slug(f.name.replace(/\.\w+$/, ''))}-${Date.now().toString(36)}.jpg`;
+      pendingImgs[src] = { blob, url: URL.createObjectURL(blob) };
+      CAT.portfolio.unshift({ src, w: c.width, h: c.height, order: CAT.packages[0]?.id || '', en: '', ar: '', hidden: false });
+    } catch (err) { toast(`Could not read ${f.name}. Use JPG or PNG.`); }
+  }
+  renderGallery(); touch(); toast('Added at the top. Write captions, then save.');
+});
+
+/* ---- validate + save ---- */
+function validate(){
+  const errs = [], all = [...CAT.packages, ...CAT.perMeter, ...CAT.execution];
+  const codes = {}; all.forEach(x => { const c = String(x.code || '').trim(); if (!c) errs.push(`An item has no code.`); else if (codes[c]) errs.push(`Code ${c} is used twice.`); codes[c] = 1; if (!String(x.name?.en || '').trim()) errs.push(`${c || 'An item'} has no English name.`); if (!String(x.name?.ar || '').trim()) errs.push(`${c || 'An item'} has no Arabic name.`); });
+  CAT.packages.forEach(p => { if (!(p.price > 0)) errs.push(`${p.code}: price must be more than 0.`); if (p.offer && p.offer >= p.price) errs.push(`${p.code}: offer price must be lower than the price.`); if (!(p.days > 0)) errs.push(`${p.code}: delivery days must be more than 0.`); });
+  CAT.perMeter.forEach(m => { if (!(m.rate > 0)) errs.push(`${m.code}: price per m² must be more than 0.`); if (m.offer && m.offer >= m.rate) errs.push(`${m.code}: offer must be lower than the price.`); if (!(m.min > 0)) errs.push(`${m.code}: minimum area must be more than 0.`); });
+  if (!CAT.packages.some(p => !p.hidden)) errs.push('At least one design must be visible.');
+  if (CAT.sale.ends && !/^\d{4}-\d{2}-\d{2}$/.test(CAT.sale.ends)) errs.push('Offer end date is not valid.');
+  return errs;
+}
+function summary(){
+  const old = JSON.parse(SAVED), out = [];
+  const byId = (a) => Object.fromEntries(a.map(x => [x.id, x]));
+  for (const l of ['packages', 'perMeter']) { const o = byId(old[l]); CAT[l].forEach(x => { const p = o[x.id], f = l === 'perMeter' ? 'rate' : 'price';
+    if (!p) out.push(`add ${x.code}`); else { if (p[f] !== x[f]) out.push(`${x.code} ${p[f]}→${x[f]}`); if ((p.offer || 0) !== (x.offer || 0)) out.push(`${x.code} offer ${x.offer || 'off'}`); } }); }
+  if (JSON.stringify(old.sale) !== JSON.stringify(CAT.sale)) out.push(`site offer ${CAT.sale.percent}%`);
+  if (JSON.stringify(old.portfolio) !== JSON.stringify(CAT.portfolio)) out.push('gallery');
+  return out.slice(0, 6).join(', ') || 'details';
+}
+$('save').addEventListener('click', async () => {
+  const errs = validate(); if (errs.length) { alert('Please fix before saving:\n\n• ' + errs.join('\n• ')); return; }
+  if (!cfg().token) { showTab('settings'); toast('Add your GitHub key to save.'); return; }
+  const btn = $('save'); btn.disabled = true; $('saveMsg').textContent = 'Saving…';
+  try {
+    const entries = [];
+    const used = new Set(CAT.portfolio.map(w => w.src));
+    for (const [src, p] of Object.entries(pendingImgs)) if (used.has(src)) {
+      const b = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: b64(await p.blob.arrayBuffer()), encoding: 'base64' }) });
+      entries.push({ path: 'design/' + src, mode: '100644', type: 'blob', sha: b.sha });
+    }
+    // Image files are never deleted, so restoring an older version always has its pictures.
+    CAT.version = (CAT.version || 1) + 1; CAT.updated = new Date().toISOString();
+    const cb = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: utf8b64(JSON.stringify(CAT, null, 2) + '\n'), encoding: 'base64' }) });
+    entries.push({ path: CAT_PATH, mode: '100644', type: 'blob', sha: cb.sha });
+    await commit(entries, 'Back office: ' + summary());
+    SAVED = JSON.stringify(CAT); pendingImgs = {}; renderCatalog();
+    toast('Saved. The website updates in about 1 minute.', 6000);
+  } catch (err) { $('saveMsg').textContent = 'Not saved: ' + err.message; btn.disabled = false; return; }
+  btn.disabled = false;
+});
+$('discard').addEventListener('click', () => { if (confirm('Discard all unsaved changes?')) { CAT = JSON.parse(SAVED); pendingImgs = {}; renderCatalog(); } });
+
+/* ---- history ---- */
+async function loadHistory(){
+  if (!cfg().token) return;
+  const box = $('history'); box.innerHTML = '<p class="empty">Loading…</p>';
+  try {
+    const list = await gh(`/commits?path=${encodeURIComponent(CAT_PATH)}&sha=${cfg().branch}&per_page=15`);
+    box.innerHTML = `<div class="tw"><table class="t"><tr><th>Saved</th><th>Change</th><th></th></tr>${list.map((c, i) => `<tr><td class="num" style="text-align:start">${new Date(c.commit.author.date).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</td><td>${esc(c.commit.message.split('\n')[0])}</td><td>${i === 0 ? '<span class="mono muted">current</span>' : `<button class="tools" type="button" data-restore="${c.sha}" style="font-family:var(--mono);font-size:12px;border:1.5px solid var(--ink);padding:4px 8px">Restore</button>`}</td></tr>`).join('')}</table></div>`;
+  } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+document.addEventListener('click', async e => {
+  const r = e.target.closest('[data-restore]'); if (!r) return;
+  if (dirty() && !confirm('You have unsaved changes. Replace them with this older version?')) return;
+  try { CAT = JSON.parse(await gh(`/contents/${CAT_PATH}?ref=${r.dataset.restore}`, { raw: true })); pendingImgs = {}; renderCatalog(); showTab('designs'); toast('Older version loaded. Check it, then press "Save & publish".', 6000); }
+  catch (err) { toast(err.message); }
+});
+
+/* ============ orders ============ */
+let ORDERS = null, ordFilter = 'Open', loadingOrders = null;
+async function loadOrders(force){
+  if (loadingOrders && !force) return loadingOrders;
+  if (ORDERS && !force) { renderOrders(); renderOverview(); return; }
+  if (!cfg().key) { $('ordBody').innerHTML = `<p class="empty">Add your back-office key in <a href="#settings" data-go="settings">Settings</a> to see orders.</p>`; renderOverview(); return; }
+  $('ordBody').innerHTML = '<p class="empty">Loading orders…</p>';
+  loadingOrders = api('orders').then(d => { ORDERS = d.orders.reverse(); ORDERS.sheetUrl = d.sheetUrl; renderOrders(); renderOverview(); })
+    .catch(e => { $('ordBody').innerHTML = `<p class="err">${esc(e.message)}</p>`; renderOverview(e.message); })
+    .finally(() => loadingOrders = null);
+  return loadingOrders;
+}
+const F = (o, k) => o[k] ?? '';
+function renderOrders(){
+  if (!ORDERS) return;
+  const groups = { Open: o => !['Balance paid', 'Cancelled'].includes(o.Status), All: () => true, ...Object.fromEntries(STATUSES.map(s => [s, o => o.Status === s])) };
+  $('ordChips').innerHTML = Object.keys(groups).map(g => `<button type="button" data-of="${g}" aria-pressed="${g === ordFilter}">${g} · ${ORDERS.filter(groups[g]).length}</button>`).join('');
+  const q = $('ordSearch').value.trim().toLowerCase();
+  const list = ORDERS.filter(groups[ordFilter]).filter(o => !q || [F(o,'Order no.'), F(o,'Name'), F(o,'Phone'), F(o,'Item')].join(' ').toLowerCase().includes(q));
+  $('ordCount').textContent = `${ORDERS.length} total`;
+  if (!list.length) { $('ordBody').innerHTML = '<p class="empty">No orders here.</p>'; return; }
+  $('ordBody').innerHTML = `<div class="tw"><table class="t"><tr><th>Received</th><th>Order</th><th>Item</th><th style="text-align:end">Total</th><th style="text-align:end">Paid now</th><th style="text-align:end">Balance</th><th>Customer</th><th>Status</th></tr>${list.map(o => {
+    const wa = String(F(o,'Phone')).replace(/\D/g, '').replace(/^0/, '20');
+    return `<tr><td class="num" style="text-align:start">${new Date(F(o,'Received')).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+    <td><b>${esc(F(o,'Order no.'))}</b><br><span class="mono muted">${esc(F(o,'Type'))}</span></td><td>${esc(F(o,'Item'))}</td>
+    <td class="num">${num(F(o,'Total (EGP)'))}</td><td class="num">${num(F(o,'Paid now (EGP)'))}</td><td class="num">${num(F(o,'Balance (EGP)'))}</td>
+    <td>${esc(F(o,'Name'))}<br><a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="mono">${esc(F(o,'Phone'))}</a></td>
+    <td><select class="st" data-s="${esc(o.Status)}" data-row="${o.row}" data-id="${esc(F(o,'Order no.'))}">${STATUSES.map(s => `<option ${s === o.Status ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr>
+    <tr class="det"><td></td><td colspan="7">
+      ${F(o,'Area / measurement') ? `<div>Measurement / area: ${esc(F(o,'Area / measurement'))}</div>` : ''}${F(o,'Location') ? `<div>Location: ${esc(F(o,'Location'))}</div>` : ''}
+      ${F(o,'Design order ref') ? `<div>Design order: ${esc(F(o,'Design order ref'))}</div>` : ''}${F(o,'Notes') ? `<div>Notes: ${esc(F(o,'Notes'))}</div>` : ''}
+      ${F(o,'Payment screenshot') ? `<div><a href="${esc(F(o,'Payment screenshot'))}" target="_blank" rel="noopener">Payment screenshot ↗</a></div>` : ''}
+      ${String(F(o,'Plans / photos')).split('\n').filter(Boolean).map((u, i) => `<div><a href="${esc(u)}" target="_blank" rel="noopener">Plan / photo ${i + 1} ↗</a></div>`).join('')}
+    </td></tr>`; }).join('')}</table></div>
+    ${ORDERS.sheetUrl ? `<p style="margin-top:12px"><a class="link" href="${esc(ORDERS.sheetUrl)}" target="_blank" rel="noopener">Open the Google Sheet ↗</a></p>` : ''}`;
+}
+$('ordSearch').addEventListener('input', renderOrders);
+document.addEventListener('click', e => { const c = e.target.closest('[data-of]'); if (c) { ordFilter = c.dataset.of; renderOrders(); } const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); showTab(g.dataset.go); } });
+document.addEventListener('change', async e => {
+  const s = e.target.closest('select.st'); if (!s) return;
+  const o = ORDERS.find(x => String(x.row) === s.dataset.row), prev = o.Status;
+  s.disabled = true;
+  try { await api('status', { row: +s.dataset.row, id: s.dataset.id, status: s.value }); o.Status = s.value; s.dataset.s = s.value; toast(`${s.dataset.id}: ${s.value}`); renderOverview(); }
+  catch (err) { s.value = prev; toast(err.message === 'Error: changed' ? 'The sheet changed. Reloading orders.' : err.message); if (err.message === 'Error: changed') loadOrders(true); }
+  s.disabled = false;
+});
+
+/* ============ overview (finances) ============ */
+function inMonth(d, ref = new Date()){ const x = new Date(d); return x.getFullYear() === ref.getFullYear() && x.getMonth() === ref.getMonth(); }
+function renderOverview(err){
+  const box = $('ovBody'); const m = new Date().toLocaleString('en-GB', { month: 'long', year: 'numeric' }); $('ovRange').textContent = m;
+  if (!ORDERS) { box.innerHTML = err ? `<p class="err">${esc(err)}</p>` : `<p class="empty">${cfg().key ? 'Loading…' : 'Add your back-office key in <a href="#settings" data-go="settings">Settings</a> to see orders and finances.'}</p>`; return; }
+  const ord = ORDERS.filter(o => o.Type !== 'execution' && o.Status !== 'Cancelled'), month = ord.filter(o => inMonth(o.Received));
+  const sum = (a, k) => a.reduce((s, o) => s + (Number(o[k]) || 0), 0);
+  const depConf = a => sum(a.filter(o => PAID.includes(o.Status)), 'Paid now (EGP)');
+  const balPaid = a => sum(a.filter(o => o.Status === 'Balance paid'), 'Balance (EGP)');
+  const outstanding = sum(ord.filter(o => ['Payment confirmed', 'In progress', 'Delivered'].includes(o.Status)), 'Balance (EGP)');
+  const toCheck = ord.filter(o => o.Status === 'New'), leads = ORDERS.filter(o => o.Type === 'execution' && inMonth(o.Received));
+  const since = Date.now() - 30 * 864e5, last30 = ord.filter(o => new Date(o.Received) >= since).length;
+  const v = STATS && STATS.connected ? STATS.totals[0] : null;
+  box.innerHTML = `<div class="kpis">
+    <div class="kpi"><div class="k">Collected this month</div><div class="v">${egp(depConf(month) + balPaid(month))}</div><div class="s">deposits ${num(depConf(month))} · balances ${num(balPaid(month))}</div></div>
+    <div class="kpi"><div class="k">Orders this month</div><div class="v">${month.length}</div><div class="s">worth ${egp(sum(month, 'Total (EGP)'))}</div></div>
+    <div class="kpi ${toCheck.length ? 'warn' : ''}"><div class="k">Payments to check</div><div class="v">${toCheck.length}</div><div class="s">${toCheck.length ? 'status "New"' : 'all checked'}</div></div>
+    <div class="kpi"><div class="k">Balances still to collect</div><div class="v">${egp(outstanding)}</div><div class="s">confirmed orders not yet fully paid</div></div>
+    <div class="kpi"><div class="k">Execution requests</div><div class="v">${leads.length}</div><div class="s">this month</div></div>
+    <div class="kpi"><div class="k">Visitors · last 30 days</div><div class="v">${v != null ? num(v) : '—'}</div><div class="s">${v ? `${(last30 / v * 100).toFixed(1)}% ordered` : 'connect Google Analytics'}</div></div>
+    <div class="kpi"><div class="k">Collected all time</div><div class="v">${egp(depConf(ord) + balPaid(ord))}</div><div class="s">${ord.length} orders</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Orders per day · last 30 days</h3>${barChart(lastDays(30).map(d => [d, ord.filter(o => String(o.Received).slice(0, 10) === d).length]), x => `${x} order${x === 1 ? '' : 's'}`, dayLabel)}</div>
+    <div class="card"><h3>Revenue by design · all time</h3>${hbars(groupSum(ord.filter(o => PAID.includes(o.Status)), o => String(o.Item).replace(/ \(-\d+%\)$/, ''), o => (Number(o['Paid now (EGP)']) || 0) + (o.Status === 'Balance paid' ? Number(o['Balance (EGP)']) || 0 : 0)), egp, 'No confirmed payments yet.')}</div>
+  </div>
+  <p class="hint">Counts only orders whose payment you confirmed (status "Payment confirmed" or later). Cancelled orders are excluded.</p>`;
+}
+function groupSum(a, key, val){ const m = {}; a.forEach(o => { const k = key(o); m[k] = (m[k] || 0) + val(o); }); return Object.entries(m).sort((x, y) => y[1] - x[1]); }
+function lastDays(n){ const out = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push(d.toISOString().slice(0, 10)); } return out; }
+const dayLabel = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+/* ============ charts (single series, ink colour, hover tooltip) ============ */
+function barChart(data, fmt, lab){
+  if (!data.length) return '<p class="empty">No data yet.</p>';
+  const W = 600, H = 170, pad = 22, max = Math.max(1, ...data.map(d => d[1])), bw = (W - 2) / data.length;
+  const ticks = [0, max]; const step = Math.max(1, Math.ceil(data.length / 6));
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H + pad}" role="img" aria-label="Bar chart">
+    <line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--rule)" stroke-width="1"/>
+    <text class="ax" x="${W}" y="10" text-anchor="end">${fmt(max).replace(/ \w+s?$/, '')}</text>
+    ${data.map(([k, v], i) => { const h = v / max * (H - 16); const x = i * bw + 1;
+      return `<g data-tip="${esc(lab ? lab(k) : k)}: ${esc(fmt(v))}"><rect class="hit" x="${x}" y="0" width="${bw}" height="${H}" fill="transparent"/><rect class="b" x="${x + bw * .15}" y="${H - h}" width="${Math.max(1, bw * .7)}" height="${h}"/></g>
+      ${i % step === 0 ? `<text class="ax" x="${x + bw / 2}" y="${H + 15}" text-anchor="middle">${esc(lab ? lab(k) : k)}</text>` : ''}`; }).join('')}
+  </svg></div>`;
+}
+function hbars(rows, fmt, empty){
+  if (!rows.length) return `<p class="empty">${empty || 'No data yet.'}</p>`;
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return rows.map(([n, v]) => `<div class="hbar"><span class="n" title="${esc(n)}">${esc(n)}</span><span><span class="bar" style="display:block;width:${Math.max(2, v / max * 100)}%"></span></span><span class="val">${esc(fmt(v))}</span></div>`).join('');
+}
+document.addEventListener('mousemove', e => { const g = e.target.closest && e.target.closest('[data-tip]'); const t = $('tip'); if (!g) { t.hidden = true; return; } t.textContent = g.dataset.tip; t.hidden = false; t.style.left = Math.min(innerWidth - t.offsetWidth - 8, e.clientX + 12) + 'px'; t.style.top = (e.clientY - 34) + 'px'; });
+document.addEventListener('touchstart', e => { const g = e.target.closest && e.target.closest('[data-tip]'); if (g) toast(g.dataset.tip, 1800); }, { passive: true });
+
+/* ============ visitors ============ */
+let STATS = null, stDays = 30, loadingStats = null;
+async function loadStats(force){
+  if (loadingStats) return loadingStats;
+  if (STATS && !force) { renderStats(); return; }
+  if (!cfg().key) { $('stBody').innerHTML = `<p class="empty">Add your back-office key in <a href="#settings" data-go="settings">Settings</a>.</p>`; return; }
+  $('stBody').innerHTML = '<p class="empty">Loading…</p>';
+  loadingStats = api('stats', { days: stDays }).then(d => { STATS = d; renderStats(); renderOverview(); }).catch(e => { $('stBody').innerHTML = `<p class="err">${esc(e.message)}</p>`; }).finally(() => loadingStats = null);
+  return loadingStats;
+}
+function renderStats(){
+  $('stDays').innerHTML = [7, 30, 90, 365].map(d => `<button type="button" data-sd="${d}" aria-pressed="${d === stDays}">${d === 365 ? '12 months' : d + ' days'}</button>`).join('');
+  $('stRange').textContent = `last ${stDays} days`;
+  const box = $('stBody');
+  if (!STATS) return;
+  if (!STATS.connected) { box.innerHTML = `<div class="card"><h3>Google Analytics is not connected yet</h3><p class="lead" style="margin:0">1) Create a free Google Analytics property and add its Measurement ID (G-…) to the website. 2) In your Google Apps Script editor: Services (+) → "Google Analytics Data API" → Add. 3) Put the Property ID (numbers only) in <code>GA4_PROPERTY_ID</code> at the top of the script, save, and deploy a new version.${STATS.error === 'service' ? ' <b>Step 2 is missing.</b>' : ''}</p></div>`; return; }
+  const [users, newUsers, sessions, views, avgDur, eng] = STATS.totals;
+  const ev = Object.fromEntries(STATS.events.map(r => [r[0], r[1]]));
+  const funnel = [['Visited', ev.session_start || sessions || 0], ['Opened an order', ev.view_item || 0], ['Attached payment', ev.add_payment_info || 0], ['Ordered', (ev.purchase || 0) + (ev.whatsapp_order || 0)]];
+  const fmtDur = s => `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
+  const dev = { mobile: 'Phone', desktop: 'Computer', tablet: 'Tablet' };
+  box.innerHTML = `<div class="kpis">
+    <div class="kpi"><div class="k">On the site now</div><div class="v">${num(STATS.live)}</div></div>
+    <div class="kpi"><div class="k">Visitors</div><div class="v">${num(users)}</div><div class="s">${num(newUsers)} new</div></div>
+    <div class="kpi"><div class="k">Visits</div><div class="v">${num(sessions)}</div><div class="s">${num(views)} page views</div></div>
+    <div class="kpi"><div class="k">Average visit</div><div class="v">${fmtDur(avgDur || 0)}</div><div class="s">${Math.round((eng || 0) * 100)}% engaged</div></div>
+    <div class="kpi"><div class="k">Orders</div><div class="v">${num(funnel[3][1])}</div><div class="s">${users ? (funnel[3][1] / users * 100).toFixed(1) + '% of visitors' : ''}</div></div>
+  </div>
+  <div class="card"><h3>Visitors per day</h3>${barChart(STATS.byDay.map(r => [r[0].replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3'), r[1]]), x => `${num(x)} visitors`, dayLabel)}</div>
+  <div class="grid2">
+    <div class="card"><h3>What time people visit</h3>${barChart(Array.from({ length: 24 }, (_, h) => { const r = STATS.byHour.find(x => +x[0] === h); return [String(h).padStart(2, '0') + ':00', r ? r[1] : 0]; }), x => `${num(x)} visitors`)}<p class="hint">Hours in your Google Analytics time zone.</p></div>
+    <div class="card"><h3>From order page to order</h3>${hbars(funnel, x => num(x))}<p class="hint">Where people drop off between visiting and ordering.</p></div>
+    <div class="card"><h3>Where visitors come from</h3>${hbars(STATS.bySource.map(r => [r[0] === '(direct)' ? 'Direct / link in bio' : r[0], r[1]]), x => `${num(x)} visits`)}</div>
+    <div class="card"><h3>Cities</h3>${hbars(STATS.byCity.map(r => [r[1] && r[1] !== '(not set)' ? `${r[1]}, ${r[0]}` : r[0], r[2]]), x => num(x))}</div>
+    <div class="card"><h3>Devices</h3>${hbars(STATS.byDevice.map(r => [dev[r[0]] || r[0], r[1]]), x => num(x))}</div>
+    <div class="card"><h3>What people did</h3>${hbars(STATS.events.filter(r => !['page_view', 'session_start', 'first_visit', 'user_engagement', 'scroll'].includes(r[0])).slice(0, 10).map(r => [({ select_content: 'Tapped a path, menu or render', view_item: 'Opened an order form', add_payment_info: 'Attached payment screenshot', purchase: 'Ordered (website)', whatsapp_order: 'Ordered (WhatsApp)', generate_lead: 'Execution request', contact: 'Tapped WhatsApp', language_change: 'Switched language', measure_choice: 'Chose measurement option', area_calculator: 'Used the area calculator' })[r[0]] || r[0], r[1]]), x => num(x))}</div>
+  </div>`;
+}
+document.addEventListener('click', e => { const d = e.target.closest('[data-sd]'); if (d) { stDays = +d.dataset.sd; STATS = null; loadStats(true); } });
+function clarityLinks(){
+  const id = CONTACT.clarityId;
+  $('clarityLinks').innerHTML = id ? [['dashboard', 'Dashboard'], ['heatmaps', 'Heatmaps: where people tap'], ['impressions', 'Replays of visits']].map(([p, n]) => `<a class="btn out" href="https://clarity.microsoft.com/projects/view/${encodeURIComponent(id)}/${p}" target="_blank" rel="noopener"><span>${n}</span><span>↗</span></a>`).join('')
+    : '<p class="empty">Microsoft Clarity is not connected yet. Send your Clarity Project ID to add it to the website.</p>';
+  if (CONTACT.ga4Id) $('clarityLinks').insertAdjacentHTML('beforeend', `<a class="btn out" href="https://analytics.google.com/" target="_blank" rel="noopener"><span>Google Analytics</span><span>↗</span></a>`);
+}
+
+/* ============ settings ============ */
+function fillSettings(){ $('orderKey').value = S.key || ''; $('ghToken').value = S.token || ''; $('ghRepo').value = cfg().repo; $('ghBranch').value = cfg().branch;
+  $('where').textContent = `editing: ${cfg().branch === 'main' ? 'live site' : 'preview (' + cfg().branch + ')'}`; }
+$('saveSettings').addEventListener('click', async () => {
+  S.key = $('orderKey').value.trim(); S.token = $('ghToken').value.trim(); S.repo = $('ghRepo').value.trim(); S.branch = $('ghBranch').value.trim(); store(); fillSettings();
+  const msg = $('setMsg'), lines = []; msg.hidden = false; msg.textContent = 'Checking…';
+  if (S.key) { try { await api('orders'); lines.push('✓ Orders and finances connected.'); } catch (e) { lines.push('✗ Orders: ' + e.message); } }
+  if (S.token) { try { const r = await gh(''); lines.push(r.permissions && r.permissions.push ? '✓ GitHub connected. You can save prices and images.' : '✗ This GitHub key cannot save (needs Contents: Read and write).'); } catch (e) { lines.push('✗ GitHub: ' + e.message); } }
+  msg.textContent = lines.join('\n') || 'Nothing to connect.';
+  ORDERS = null; STATS = null; if (!dirty()) await loadCatalog(); loadHistory();
+});
+$('forget').addEventListener('click', () => { if (!confirm('Remove both keys from this device?')) return; delete S.key; delete S.token; store(); fillSettings(); toast('Keys removed from this device.'); });
+
+/* ============ start ============ */
+fillSettings(); clarityLinks();
+loadCatalog().then(() => showTab((location.hash.slice(1) && TABS.some(t => t[0] === location.hash.slice(1))) ? location.hash.slice(1) : (cfg().key || cfg().token ? 'overview' : 'settings')));
+</script>
+</body>
+</html>
