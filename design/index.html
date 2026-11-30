@@ -28,105 +28,17 @@
 <script src="assets/contact.js"></script>
 <script src="assets/analytics.js"></script>
 <script>
-/* =====================================================================
-   EDIT THIS BLOCK ONLY — prices, scope, contact, payment.
-   ===================================================================== */
+/* Site settings. Prices and services: data/catalog.json (back office: /admin/). */
 const CONFIG = {
   whatsapp: CONTACT.whatsapp,        // WhatsApp + InstaPay numbers live in assets/contact.js
-  instagram: "",                     // e.g. "bilalabouzeina"
+  instagram: "",                     // e.g. "belalabouzeina"
   instapay: CONTACT.instapay,
   orderEndpoint: CONTACT.orderEndpoint || '',
-  vodafoneCash: "",                  // e.g. "01000000000"      ("" = hidden)
-
-  // The design from your latest viral video: gets the stamp and moves to the top.
-  featured: "kitchen",
-
+  vodafoneCash: "",
   currency: { en: "EGP", ar: "ج.م" },
-
-  // Share paid upfront for every order (0.5 = 50%). The rest is paid to unlock the final files.
-  // Any service can override it with its own deposit: 1 = full payment upfront.
-  deposit: 0.5,
-
-  // Fixed-price designs: client sends dimensions + floor plan, or we measure on site for this fee (EGP).
-  // Per-meter work always includes site measurement.
-  measureFee: 1000,
-
-  // Fixed-price designs. price: null hides a design from the page. payLink = card payment link (Paymob / Kashier / Fawry), optional.
-  packages: [
-    { id: "kitchen", code: "K-01", price: 2500, days: 5, payLink: "", credit: true,
-      name:  { en: "Kitchen", ar: "مطبخ" },
-      scope: { en: "Up to 4 m of cabinets · 3D renders · layout & elevations with dimensions · 1 revision.",
-               ar: "حتى ٤ متر وحدات · صور 3D · توزيع وواجهات بالمقاسات · تعديل واحد." } },
-    { id: "bathroom", code: "B-01", price: 1500, days: 4, payLink: "",
-      name:  { en: "Bathroom", ar: "حمام" },
-      scope: { en: "One bathroom up to 6 m² · 3D renders · tile layout & wall elevations · 1 revision.",
-               ar: "حمام واحد حتى ٦ م² · صور 3D · توزيع السيراميك وواجهات الحوائط · تعديل واحد." } },
-    { id: "tv", code: "T-01", price: 2000, days: 3, payLink: "",
-      name:  { en: "TV Unit", ar: "وحدة تليفزيون" },
-      scope: { en: "One TV wall up to 4 m wide · 3D render · execution drawing with dimensions · 1 revision.",
-               ar: "حائط واحد حتى ٤ متر عرض · صورة 3D · رسم تنفيذي بالمقاسات · تعديل واحد." } },
-    { id: "wardrobe", code: "W-01", price: 1000, days: 3, payLink: "",
-      name:  { en: "Wardrobe", ar: "دولاب" },
-      scope: { en: "One wardrobe · 3D render · inside layout & execution drawing with dimensions · 1 revision.",
-               ar: "دولاب واحد · صورة 3D · تقسيم داخلي ورسم تنفيذي بالمقاسات · تعديل واحد." } },
-    { id: "dressing", code: "D-01", price: 3000, days: 4, payLink: "", credit: true,
-      name:  { en: "Dressing Room", ar: "غرفة ملابس" },
-      scope: { en: "Up to 3 walls · 3D renders · shelving layout with dimensions · 1 revision.",
-               ar: "حتى ٣ حوائط · صور 3D · توزيع الأرفف بالمقاسات · تعديل واحد." } }
-  ],
-
-  // Execution (no online price — client requests a site visit).
-  // credit: true = the design fee for this item is deducted from the execution price.
-  execution: [
-    { id: "exec-finishing", code: "X-FN", credit: false,
-      name: { en: "Finishing Works", ar: "تشطيبات" },
-      desc: { en: "Full apartment and villa finishing: plastering, electrical, plumbing, flooring, ceilings, paint.",
-              ar: "تشطيب شقق وفيلات كامل: محارة، كهرباء، سباكة، أرضيات، أسقف، دهانات." } },
-    { id: "exec-kitchen", code: "X-KT", credit: true,
-      name: { en: "Kitchens", ar: "تنفيذ مطابخ" },
-      desc: { en: "Manufactured to your design, delivered and installed.",
-              ar: "تصنيع حسب تصميمك، توريد وتركيب." } },
-    { id: "exec-dressing", code: "X-DR", credit: true,
-      name: { en: "Dressing Rooms", ar: "تنفيذ غرف ملابس" },
-      desc: { en: "Manufactured to your design, delivered and installed.",
-              ar: "تصنيع حسب تصميمك، توريد وتركيب." } }
-  ],
-
-  // Per-square-meter work. Client sets the area, total = area × rate.
-  perMeter: [
-    { id: "2d",   code: "P-2D", rate: 50,  min: 50, days: 5,  payLink: "",
-      name: { en: "2D Layout", ar: "توزيع 2D" },
-      desc: { en: "Furniture layout for the whole unit.", ar: "توزيع الأثاث للوحدة كاملة." } },
-    { id: "3d",   code: "P-3D", rate: 150, min: 50, days: 10, payLink: "",
-      name: { en: "3D Interior", ar: "تصميم 3D" },
-      desc: { en: "Full 3D design, realistic renders of every room.", ar: "تصميم 3D كامل بصور واقعية لكل الغرف." } },
-    { id: "tech", code: "P-3T", rate: 200, min: 50, days: 14, payLink: "",
-      name: { en: "3D + Technical Drawings", ar: "3D + رسومات تنفيذية" },
-      desc: { en: "Full 3D design plus execution drawings: electrical, plumbing, ceilings, flooring.", ar: "تصميم 3D كامل مع رسومات تنفيذية: كهرباء، سباكة، أسقف، أرضيات." } }
-  ],
-
-  // Your work, shown near the top. Put images in design/work/.
-  // w/h = image size in pixels; order = design it links to ("Order a design like this").
-  portfolio: [
-    { src: "work/tv-wall-marble.jpg", w: 1184, h: 880, order: "tv", en: "Marble TV wall with walnut shelving", ar: "حائط تليفزيون رخام بمكتبة جوز" },
-    { src: "work/kitchen-oak-coffee.jpg", w: 1400, h: 781, order: "kitchen", en: "Oak kitchen and coffee station, black marble", ar: "مطبخ أرو وركن قهوة برخام أسود" },
-    { src: "work/bathroom-green-cutaway.jpg", w: 912, h: 1136, order: "bathroom", en: "Bathroom, full 3D model", ar: "حمام، موديل 3D كامل" },
-    { src: "work/coffee-niche-marble.jpg", w: 781, h: 1400, order: "3d", en: "Coffee corner in an arched marble niche", ar: "ركن قهوة في نيش رخام مقوّس" },
-    { src: "work/bathroom-checkered.jpg", w: 934, h: 1400, order: "bathroom", en: "Guest bathroom in burgundy and checkered marble", ar: "حمام ضيوف عنابي برخام شطرنج" },
-    { src: "work/dressing-room-walnut.jpg", w: 958, h: 1120, order: "dressing", en: "Walnut dressing room with LED shelving", ar: "غرفة ملابس جوز بإضاءة LED" },
-    { src: "work/kitchen-burgundy-sink.jpg", w: 896, h: 1152, order: "kitchen", en: "Kitchen in burgundy zellige and wood", ar: "مطبخ زليج عنابي وخشب" },
-    { src: "work/tv-wall-marble-shelves.jpg", w: 1400, h: 586, order: "tv", en: "Marble TV wall with open shelving", ar: "حائط تليفزيون رخام بمكتبة مفتوحة" },
-    { src: "work/bedroom-coastal.jpg", w: 1152, h: 864, order: "3d", en: "Bedroom in rattan and sand tones", ar: "غرفة نوم راتان بألوان رملية" },
-    { src: "work/living-room-marble.jpg", w: 1400, h: 1045, order: "3d", en: "Living room, full 3D design", ar: "ريسبشن، تصميم 3D كامل" },
-    { src: "work/bathroom-green.jpg", w: 912, h: 1136, order: "bathroom", en: "Green zellige and terrazzo bathroom", ar: "حمام زليج أخضر وتيرازو" },
-    { src: "work/kitchen-compact.jpg", w: 710, h: 920, order: "kitchen", en: "Compact kitchen in oak and marble", ar: "مطبخ صغير أرو ورخام" },
-    { src: "work/bathroom-vanity.jpg", w: 843, h: 1264, order: "bathroom", en: "Bathroom vanity with marble basin", ar: "حوض حمام رخام" },
-    { src: "work/wardrobe-walnut-light.jpg", w: 976, h: 1078, order: "wardrobe", en: "Wardrobe wall with hidden door", ar: "حائط دواليب بباب مخفي" },
-    { src: "work/kitchen-arch.jpg", w: 586, h: 1400, order: "kitchen", en: "Kitchen through the arch", ar: "مطبخ من ورا القوس" },
-    { src: "work/bedroom-coastal-detail.jpg", w: 1152, h: 864, order: "3d", en: "Bedroom detail", ar: "تفصيلة غرفة نوم" },
-    { src: "work/tv-wall-marble-detail.jpg", w: 1400, h: 586, order: "tv", en: "TV wall detail", ar: "تفصيلة حائط تليفزيون" },
-    { src: "work/wardrobe-walnut.jpg", w: 976, h: 1078, order: "wardrobe", en: "Full-height walnut wardrobe", ar: "دولاب جوز لحد السقف" }
-  ]
+  // Prices, services, discounts and gallery live in data/catalog.json (edited from the back office at /admin/).
+  featured: "", deposit: 0.5, measureFee: 1000, sale: { percent: 0, ends: "", label: { en: "", ar: "" } },
+  packages: [], perMeter: [], execution: [], portfolio: []
 };
 </script>
 <style>
@@ -391,6 +303,12 @@ html[lang="en"] .wo h3{font-stretch:115%;text-transform:uppercase}
 #woDone h3{margin:0 0 4px}
 #woDone p{margin:14px 0}
 .btn[aria-busy="true"]{opacity:.6;pointer-events:none}
+.pline{display:block;font-size:14px;margin-bottom:2px}
+.pline .off{margin-inline-end:6px}
+.was{color:var(--ink-2);font-weight:500;font-size:.78em;margin-inline-end:6px}
+.off{display:inline-block;background:var(--red);color:#fff;font-family:var(--mono);font-size:11px;font-weight:600;padding:2px 6px;margin-inline-end:8px;vertical-align:middle;line-height:1.4}
+.salebar{background:var(--red);color:#fff;font-family:var(--mono);font-size:12px;font-weight:600;text-align:center;padding:8px 12px;margin-inline:-16px}
+@media (min-width:760px){.salebar{margin-inline:0}}
 .credit{display:block;margin-top:8px;color:var(--red);font-family:var(--mono);font-size:12px;font-weight:600}
 html[lang="en"] .credit{text-transform:uppercase;letter-spacing:.06em}
 .credit-note{border:1.5px solid var(--red);color:var(--red);padding:10px 12px;font-weight:700;margin:0 0 12px;font-size:15px}
@@ -412,6 +330,7 @@ html[lang="en"] .credit{text-transform:uppercase;letter-spacing:.06em}
     </div>
   </div>
   <nav class="nav" id="nav" aria-label="Sections"></nav>
+  <div class="salebar" id="saleBar" hidden></div>
 
   <header class="hero">
     <div>
@@ -464,7 +383,7 @@ html[lang="en"] .credit{text-transform:uppercase;letter-spacing:.06em}
           <path d="M92 132l52 40"/>
         </g>
         <g class="r"><rect x="144" y="170" width="74" height="20" fill="currentColor"/></g>
-        <text x="181" y="183.5" text-anchor="middle" style="fill:var(--paper);font-weight:600">K-01 · 2,500</text>
+        <text id="heroTag" x="181" y="183.5" text-anchor="middle" style="fill:var(--paper);font-weight:600"></text>
       </svg>
       <figcaption class="plan-cap mono muted"><span data-t="figL"></span><span>1:50</span></figcaption>
     </figure>
@@ -588,7 +507,7 @@ const T = {
     credit: "Design free if we build it", fLoc: "Location (city / area)", fRef: "Design order no. (if you have one)", areaOpt: "Approx. area (m², optional)",
     exSend: "Send request on WhatsApp", exCredit: "Ordered the design from us? Its fee is deducted from the execution price.",
     exNote: "We'll contact you to book the site visit and send a quote.", waExec: "Hello, execution request {id}", lLoc: "Location", lRef: "Design order", errLoc: "Enter your location.",
-    cta: "See the schedule", submit: "Submit order", orderNo: "Order no.", sendExec: "Send request", sending: "Sending…", received: "Received", doneH: "Order received", doneP: "Thank you. We will confirm your payment on WhatsApp within 24 hours. Keep your order number.", doneExecH: "Request received", doneExecP: "Thank you. We will call you within 24 hours to book the site visit.", paidNow: "Paid now", doneWa: "Message us on WhatsApp", doneClose: "Close", waAbout: "Hello, about my order {id}", errSend: "Couldn't send your order. Check your connection and try again, or", sendWa: "send it on WhatsApp instead.", errBig: "Each file must be under 8 MB.", payNote2: "Transfer the deposit by InstaPay to the number above, attach the screenshot and submit your order.", navWork: "Work", navDesigns: "Designs", navMeter: "Per m²", navExec: "Execution", navHow: "How it works", navNotes: "Notes", pathDesign: "One room or piece: kitchen, bathroom, TV unit", pathApt: "A whole apartment or villa: 2D, 3D, technical", pathExec: "Build it: finishing, kitchens, dressing rooms", fromP: "From {p}", figL: "Fig. 1 · Kitchen, plan view",
+    cta: "See the schedule", submit: "Submit order", errType: "Please attach JPG, PNG or PDF files.", errTotal: "Your files are too large together (20 MB max). Attach fewer plans, or send them on WhatsApp after ordering.", offer: "Offer", saleAll: "on all designs", until: "until {d}", loadErr: "Prices could not be loaded. Please refresh the page.", orderNo: "Order no.", sendExec: "Send request", sending: "Sending…", received: "Received", doneH: "Order received", doneP: "Thank you. We will confirm your payment on WhatsApp within 24 hours. Keep your order number.", doneExecH: "Request received", doneExecP: "Thank you. We will call you within 24 hours to book the site visit.", paidNow: "Paid now", doneWa: "Message us on WhatsApp", doneClose: "Close", waAbout: "Hello, about my order {id}", errSend: "Couldn't send your order. Check your connection and try again, or", sendWa: "send it on WhatsApp instead.", errBig: "Each file must be under 8 MB.", payNote2: "Transfer the deposit by InstaPay to the number above, attach the screenshot and submit your order.", navWork: "Work", navDesigns: "Designs", navMeter: "Per m²", navExec: "Execution", navHow: "How it works", navNotes: "Notes", pathDesign: "One room or piece: kitchen, bathroom, TV unit", pathApt: "A whole apartment or villa: 2D, 3D, technical", pathExec: "Build it: finishing, kitchens, dressing rooms", fromP: "From {p}", figL: "Fig. 1 · Kitchen, plan view",
     h1: "Schedule of designs", p1: "Fixed price, order directly. Send your own dimensions, or we measure on site for 1,000 EGP.",
     colCode: "Code", colItem: "Item", colScope: "Scope", colPrice: "Price",
     h2: "Priced by area", p2: "Set your area on the scale and every price updates.",
@@ -633,7 +552,7 @@ const T = {
     credit: "التصميم ببلاش لو نفّذنا", fLoc: "المكان (المدينة / المنطقة)", fRef: "رقم طلب التصميم (لو عندك)", areaOpt: "المساحة تقريباً (م²، اختياري)",
     exSend: "ابعت الطلب واتساب", exCredit: "طلبت التصميم مننا؟ تمنه بيتخصم من سعر التنفيذ.",
     exNote: "هنتواصل معاك نحدد ميعاد المعاينة ونبعتلك عرض السعر.", waExec: "أهلاً، طلب تنفيذ {id}", lLoc: "المكان", lRef: "طلب التصميم", errLoc: "اكتب مكانك.",
-    cta: "شوف الجدول", submit: "ابعت الطلب", orderNo: "رقم الطلب", sendExec: "ابعت الطلب", sending: "جاري الإرسال…", received: "تم الاستلام", doneH: "طلبك وصل", doneP: "شكراً. هنأكد الدفع على واتساب خلال ٢٤ ساعة. احتفظ برقم الطلب.", doneExecH: "طلبك وصل", doneExecP: "شكراً. هنكلمك خلال ٢٤ ساعة نحدد ميعاد المعاينة.", paidNow: "المدفوع", doneWa: "كلمنا واتساب", doneClose: "إغلاق", waAbout: "أهلاً، بخصوص طلبي {id}", errSend: "الطلب ما اتبعتش. اتأكد من النت وجرّب تاني، أو", sendWa: "ابعته على واتساب.", errBig: "كل ملف لازم يكون أقل من ٨ ميجا.", payNote2: "حوّل العربون بإنستاباي على الرقم اللي فوق، أرفق صورة التحويل وابعت الطلب.", navWork: "شغلنا", navDesigns: "التصاميم", navMeter: "بالمتر", navExec: "التنفيذ", navHow: "الخطوات", navNotes: "ملاحظات", pathDesign: "أوضة أو قطعة واحدة: مطبخ، حمام، تليفزيون", pathApt: "شقة أو فيلا كاملة: 2D، 3D، تنفيذي", pathExec: "نفّذها معانا: تشطيبات، مطابخ، غرف ملابس", fromP: "من {p}", figL: "شكل ١ · مطبخ، مسقط أفقي",
+    cta: "شوف الجدول", submit: "ابعت الطلب", errType: "أرفق ملفات JPG أو PNG أو PDF.", errTotal: "الملفات كبيرة مع بعض (أقصى حاجة ٢٠ ميجا). قلّل المخططات، أو ابعتها على واتساب بعد الطلب.", offer: "عرض", saleAll: "على كل التصاميم", until: "لحد {d}", loadErr: "الأسعار ما اتحمّلتش. حدّث الصفحة.", orderNo: "رقم الطلب", sendExec: "ابعت الطلب", sending: "جاري الإرسال…", received: "تم الاستلام", doneH: "طلبك وصل", doneP: "شكراً. هنأكد الدفع على واتساب خلال ٢٤ ساعة. احتفظ برقم الطلب.", doneExecH: "طلبك وصل", doneExecP: "شكراً. هنكلمك خلال ٢٤ ساعة نحدد ميعاد المعاينة.", paidNow: "المدفوع", doneWa: "كلمنا واتساب", doneClose: "إغلاق", waAbout: "أهلاً، بخصوص طلبي {id}", errSend: "الطلب ما اتبعتش. اتأكد من النت وجرّب تاني، أو", sendWa: "ابعته على واتساب.", errBig: "كل ملف لازم يكون أقل من ٨ ميجا.", payNote2: "حوّل العربون بإنستاباي على الرقم اللي فوق، أرفق صورة التحويل وابعت الطلب.", navWork: "شغلنا", navDesigns: "التصاميم", navMeter: "بالمتر", navExec: "التنفيذ", navHow: "الخطوات", navNotes: "ملاحظات", pathDesign: "أوضة أو قطعة واحدة: مطبخ، حمام، تليفزيون", pathApt: "شقة أو فيلا كاملة: 2D، 3D، تنفيذي", pathExec: "نفّذها معانا: تشطيبات، مطابخ، غرف ملابس", fromP: "من {p}", figL: "شكل ١ · مطبخ، مسقط أفقي",
     h1: "جدول التصاميم", p1: "سعر ثابت، اطلب على طول. ابعت مقاساتك بنفسك، أو ناخدها في الموقع بـ ١٬٠٠٠ ج.م.",
     colCode: "الكود", colItem: "البند", colScope: "المحتوى", colPrice: "السعر",
     h2: "بالمساحة", p2: "حرّك المسطرة على مساحتك وكل الأسعار هتتحسب.",
@@ -685,17 +604,23 @@ const waLink = s => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(
 const ARR = '<span class="arr flip">→</span>';
 const WA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.8 11.9 11.9 0 004.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>';
 
-const pkgs = () => { const p = CONFIG.packages.filter(x => x.price != null); const i = p.findIndex(x => x.id === CONFIG.featured); if (i > 0) p.unshift(p.splice(i,1)[0]); return p; };
+const today = () => new Date().toISOString().slice(0, 10);
+const saleOn = () => { const s = CONFIG.sale || {}; return s.percent > 0 && (!s.ends || today() <= s.ends); };
+const baseOf = x => x.rate != null ? x.rate : x.price;
+const effOf = x => { const b = baseOf(x); if (x.offer > 0 && x.offer < b) return x.offer; if (saleOn()) return Math.round(b * (1 - CONFIG.sale.percent / 100)); return b; };
+const offOf = x => { const b = baseOf(x), e = effOf(x); return b > 0 && e < b ? Math.round((1 - e / b) * 100) : 0; };
+const offTag = x => offOf(x) ? `<span class="off">-${offOf(x)}%</span>` : '';
+const pkgs = () => { const p = CONFIG.packages.slice(); const i = p.findIndex(x => x.id === CONFIG.featured); if (i > 0) p.unshift(p.splice(i,1)[0]); return p; };
 const dep = x => x.deposit ?? CONFIG.deposit;
 const stamp = id => id === CONFIG.featured ? `<span class="stamp">${t('latest')}</span>` : '';
 
 function renderMeter(){
   $('mList').innerHTML = CONFIG.perMeter.map(m => {
-    const a = Math.max(area || 0, m.min), tot = a * m.rate;
+    const a = Math.max(area || 0, m.min), tot = a * effOf(m);
     return `<div class="mrow" id="${m.id}">${stamp(m.id)}
       <span class="code">${m.code}</span>
       <h3>${esc(L(m.name))}</h3>
-      <div class="tot">${money(tot)}<small>${t('perM',{r:num(m.rate)})}</small></div>
+      <div class="tot">${offOf(m) ? `<span class="pline">${offTag(m)}</span>` : ''}${money(tot)}<small>${offOf(m) ? `<s class="was">${num(m.rate)}</s> ` : ''}${t('perM',{r:num(effOf(m))})}</small></div>
       <p class="d">${esc(L(m.desc))} <span class="mono">· ${t('min',{n:m.min})} · ${t('days',{n:m.days})}</span><span class="credit" style="color:var(--ink-2)">${t('measIncl')}</span></p>
       <div class="act"><button class="order" type="button" data-order="${m.id}">${t('order')} ${ARR}</button>
         ${dep(m) < 1 ? `<span class="mono muted">${t('deposit',{p:Math.round(dep(m)*100)})}: ${money(tot*dep(m))}</span>` : ''}</div>
@@ -713,7 +638,7 @@ function render(){
       <span class="code">${p.code}</span>
       <h3 class="nm">${esc(L(p.name))}</h3>
       <p class="sc">${esc(L(p.scope))}${p.credit ? `<span class="credit">${t('credit')}</span>` : ''}</p>
-      <div class="pr">${money(p.price)}<small>${t('days',{n:p.days})}</small>${dep(p) < 1 ? `<small>${t('deposit',{p:Math.round(dep(p)*100)})}: ${num(p.price*dep(p))}</small>` : ''}</div>
+      <div class="pr">${offOf(p) ? `<span class="pline">${offTag(p)}<s class="was">${num(p.price)}</s></span>` : ''}${money(effOf(p))}<small>${t('days',{n:p.days})}</small>${dep(p) < 1 ? `<small>${t('deposit',{p:Math.round(dep(p)*100)})}: ${num(effOf(p)*dep(p))}</small>` : ''}</div>
       <div class="act"><button class="order" type="button" data-order="${p.id}">${t('order')} ${ARR}</button></div>
     </div>`).join('');
 
@@ -725,6 +650,10 @@ function render(){
       <div class="pr q">${t('visit')}</div>
       <div class="act"><button class="order" type="button" data-order="${x.id}">${t('reqVisit')} ${ARR}</button></div>
     </div>`).join('');
+  const hk = CONFIG.packages.find(p => p.id === 'kitchen') || CONFIG.packages[0];
+  $('heroTag').textContent = hk ? `${hk.code} · ${num(effOf(hk))}` : '';
+  const sb = $('saleBar'); sb.hidden = !saleOn();
+  if (saleOn()) sb.textContent = `${L(CONFIG.sale.label) || t('offer')} · -${CONFIG.sale.percent}% ${t('saleAll')}${CONFIG.sale.ends ? ' · ' + t('until', {d: new Date(CONFIG.sale.ends + 'T00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', {day:'numeric', month:'long'})}) : ''}`;
   renderMeter();
   $('proc').innerHTML = T[lang].proc.map(([b,p],i) => `<li><span class="n">0${i+1}</span><div><b>${esc(b)}</b><p>${esc(p)}</p></div></li>`).join('');
   $('notes').innerHTML = T[lang].notes.map(([b,s]) => `<li><div><b>${esc(b)}</b><span>${esc(s)}</span></div></li>`).join('');
@@ -732,7 +661,7 @@ function render(){
   const hasWork = CONFIG.portfolio.length > 0;
   $('s4').hidden = !hasWork;
   if (hasWork) $('work').innerHTML = CONFIG.portfolio.map((w,i) => {
-    const pk = CONFIG.packages.find(p => p.id === w.order && p.price != null) || CONFIG.perMeter.find(p => p.id === w.order);
+    const pk = CONFIG.packages.find(p => p.id === w.order) || CONFIG.perMeter.find(p => p.id === w.order);
     return `<figure${i >= 9 ? ' class="extra"' : ''}>
       <button type="button" class="zoom" data-zoom="${i}" aria-label="${esc(L(w))}"><img src="${esc(w.src)}" alt="${esc(L(w))}" width="${w.w}" height="${w.h}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"></button>
       <figcaption><span class="mono muted">${t('fig',{n:i+2})}</span><span class="cap-t">${esc(L(w))}</span>
@@ -743,7 +672,7 @@ function render(){
   document.querySelectorAll('main section:not([hidden]) .shead .no').forEach((el, i) => el.textContent = String(i + 1).padStart(2, '0'));
   const navItems = [['s4','navWork'],['s1','navDesigns'],['s2','navMeter'],['sx','navExec'],['s3','navHow'],['s5','navNotes']].filter(([id]) => !$(id).hidden);
   $('nav').innerHTML = navItems.map(([id,k]) => `<a href="#${id}" data-sec="${id}"><span class="n">${$(id).querySelector('.no').textContent}</span>${t(k)}</a>`).join('');
-  const minPkg = Math.min(...CONFIG.packages.filter(p => p.price != null).map(p => p.price)), minRate = Math.min(...CONFIG.perMeter.map(m => m.rate));
+  const minPkg = Math.min(...CONFIG.packages.map(effOf)), minRate = Math.min(...CONFIG.perMeter.map(effOf));
   $('paths').innerHTML = [['#s1','A',t('pathDesign'),t('fromP',{p:money(minPkg)})],['#s2','B',t('pathApt'),t('fromP',{p:money(minRate)}) + ' ' + t('perM',{r:''}).replace(/^\s*/,'')],['#sx','C',t('pathExec'),t('visit')]]
     .map(([h,k,b,sub]) => `<a href="${h}"><span class="k">${k}</span><b>${esc(b)}</b><span class="arr">↓</span><span class="mono muted">${esc(sub)}</span></a>`).join('');
   $('fab').href = waLink(t('waCustom')); $('fab').innerHTML = WA;
@@ -761,9 +690,9 @@ function render(){
 
 /* ---------- work order ---------- */
 let cur = null, oid = '';
-const find = id => { const p = CONFIG.packages.find(x => x.id === id); if (p) return {...p, kind:'pkg', deposit: p.deposit ?? CONFIG.deposit};
+const find = id => { const p = CONFIG.packages.find(x => x.id === id); if (p) return {...p, kind:'pkg', base: p.price, price: effOf(p), off: offOf(p), deposit: p.deposit ?? CONFIG.deposit};
   const x = CONFIG.execution.find(e => e.id === id); if (x) return {...x, kind:'exec'};
-  const m = CONFIG.perMeter.find(x => x.id === id); return m ? {...m, kind:'m2', deposit: m.deposit ?? CONFIG.deposit} : null; };
+  const m = CONFIG.perMeter.find(x => x.id === id); return m ? {...m, kind:'m2', base: m.rate, rate: effOf(m), off: offOf(m), deposit: m.deposit ?? CONFIG.deposit} : null; };
 const woArea = () => { const a = parseFloat($('woArea').value); return isFinite(a) ? a : 0; };
 const onSite = () => cur.kind === 'pkg' && document.querySelector('input[name=meas]:checked')?.value === 'site';
 const total = () => cur.kind === 'pkg' ? cur.price + (onSite() ? CONFIG.measureFee : 0) : Math.max(woArea(), cur.min) * cur.rate;
@@ -793,7 +722,7 @@ function syncMeas(){
 }
 function lines(){
   let h = `<div><span>${t('lService')}</span><span>${cur.code} · ${esc(L(cur.name))}</span></div>`;
-  if (cur.kind === 'pkg') h += `<div><span>${t('lDesign')}</span><span>${money(cur.price)}</span></div>` + (onSite() ? `<div><span>${t('lMeasure')}</span><span>+ ${money(CONFIG.measureFee)}</span></div>` : '');
+  if (cur.kind === 'pkg') h += `<div><span>${t('lDesign')}${cur.off ? ` <span class="off">-${cur.off}%</span>` : ''}</span><span>${money(cur.price)}</span></div>` + (onSite() ? `<div><span>${t('lMeasure')}</span><span>+ ${money(CONFIG.measureFee)}</span></div>` : '');
   if (cur.kind === 'm2') h += `<div><span>${t('lArea')}</span><span>${num(Math.max(woArea(),cur.min))} m² × ${num(cur.rate)}</span></div>`;
   h += `<div><span>${t('lTotal')}</span><span>${money(total())}</span></div>`;
   if (cur.deposit < 1) h += `<div><span>${t('lRest')}</span><span>${money(total()-due())}</span></div>`;
@@ -856,17 +785,20 @@ function msg(method){
 
 /* ---------- submit to order inbox ---------- */
 function readB64(blob){ return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); }); }
+const SEND_TYPES = /^(image\/(jpeg|png|webp|heic|heif|gif)|application\/pdf)$/;
 async function packFile(f, role){
-  let blob = f, type = f.type || 'application/octet-stream', name = f.name;
-  if (/^image\/(jpeg|png|webp)$/.test(type)) {
+  let blob = f, type = f.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : ''), name = f.name;
+  const convert = type.startsWith('image/') && !SEND_TYPES.test(type); // e.g. BMP, AVIF -> JPEG
+  if (/^image\/(jpeg|png|webp)$/.test(type) || convert) {
     try { // shrink large photos so orders upload fast on mobile data
       const bm = await createImageBitmap(f), k = Math.min(1, 1800 / Math.max(bm.width, bm.height));
       const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
       c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
       const out = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
-      if (out && out.size < f.size) { blob = out; type = 'image/jpeg'; name = name.replace(/\.\w+$/, '') + '.jpg'; }
-    } catch (_) {}
+      if (out && (convert || out.size < f.size)) { blob = out; type = 'image/jpeg'; name = name.replace(/\.\w+$/, '') + '.jpg'; }
+    } catch (_) { if (convert) throw new Error('file-type'); }
   }
+  if (!SEND_TYPES.test(type)) throw new Error('file-type');
   return { role, name, type, data: await readB64(blob) };
 }
 function orderSummary(){
@@ -874,7 +806,7 @@ function orderSummary(){
   const area = cur.kind === 'pkg' ? (onSite() ? `Site measurement +${CONFIG.measureFee} EGP` : 'Client sends dimensions')
     : cur.kind === 'm2' ? `${num(Math.max(woArea(), cur.min))} m² (site measurement included)` : (woArea() > 0 ? `${num(woArea())} m²` : '');
   return { id: oid, type: cur.kind === 'pkg' ? 'design' : cur.kind === 'm2' ? 'area' : 'execution',
-    item: `${cur.code} · ${cur.name.en}`, area, total: ex ? 0 : total(), due: ex ? 0 : due(),
+    item: `${cur.code} · ${cur.name.en}${cur.off ? ` (-${cur.off}%)` : ''}`, area, total: ex ? 0 : total(), due: ex ? 0 : due(),
     name: $('fName').value.trim(), phone: $('fPhone').value.trim(), location: $('fLoc').value.trim(),
     ref: $('fRef').value.trim(), notes: $('fNotes').value.trim(), lang, website: $('hp').value };
 }
@@ -890,6 +822,7 @@ async function submitOrder(btn){
     data.files = [];
     if (shot) data.files.push(await packFile(shot, 'payment'));
     for (const f of plans) data.files.push(await packFile(f, 'plan'));
+    if (data.files.reduce((a, f) => a + f.data.length * 3 / 4, 0) > 20 * 1024 * 1024) throw new Error('file-size');
     const r = await fetch(CONFIG.orderEndpoint, { method: 'POST', body: JSON.stringify(data) });
     const res = await r.json();
     if (!res.ok) throw new Error(res.error || 'failed');
@@ -898,6 +831,8 @@ async function submitOrder(btn){
     if (data.type === 'execution') Analytics.track('generate_lead', { currency: 'EGP', value: 0, item_id: cur.code });
     else Analytics.track('purchase', { transaction_id: data.id, currency: 'EGP', value: data.due, items: [{ item_id: cur.code, item_name: cur.name.en, price: data.total, quantity: 1 }] });
   } catch (err) {
+    const known = { 'file-type': 'errType', 'file-size': 'errTotal', payment: 'errShot', contact: 'errReq' }[err.message];
+    if (known) { e.textContent = t(known); e.hidden = false; return; }
     e.innerHTML = `${esc(t('errSend'))} <a href="${waLink(msg(''))}" target="_blank" rel="noopener">${esc(t('sendWa'))}</a>`; e.hidden = false;
   } finally { btn.removeAttribute('aria-busy'); label.textContent = old; }
 }
@@ -984,9 +919,19 @@ function spy(){
   } }), { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('main section[id]:not([hidden])').forEach(s => spyObs.observe(s));
 }
-render();
-window.addEventListener('hashchange', deep);
-deep();
+async function boot(){
+  try {
+    const r = await fetch('data/catalog.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    const c = await r.json(), vis = a => (a || []).filter(x => !x.hidden);
+    Object.assign(CONFIG, { featured: c.featured, deposit: c.deposit, measureFee: c.measureFee, sale: c.sale || CONFIG.sale,
+      packages: vis(c.packages), perMeter: vis(c.perMeter), execution: vis(c.execution), portfolio: vis(c.portfolio) });
+  } catch (e) { render(); $('pkList').innerHTML = `<p class="err">${esc(t('loadErr'))}</p>`; return; }
+  render();
+  window.addEventListener('hashchange', deep);
+  deep();
+}
+boot();
 </script>
 </body>
 </html>

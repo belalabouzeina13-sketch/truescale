@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "featured": "kitchen",
+  "deposit": 0.5,
+  "measureFee": 1000,
+  "sale": {
+    "percent": 0,
+    "ends": "",
+    "label": {
+      "en": "Offer",
+      "ar": "عرض"
+    }
+  },
+  "packages": [
+    {
+      "id": "kitchen",
+      "code": "K-01",
+      "price": 2500,
+      "days": 5,
+      "credit": true,
+      "hidden": false,
+      "offer": 0,
+      "name": {
+        "en": "Kitchen",
+        "ar": "مطبخ"
+      },
+      "scope": {
+        "en": "Up to 4 m of cabinets · 3D renders · layout & elevations with dimensions · 1 revision.",
+        "ar": "حتى ٤ متر وحدات · صور 3D · توزيع وواجهات بالمقاسات · تعديل واحد."
+      }
+    },
+    {
+      "id": "bathroom",
+      "code": "B-01",
+      "price": 1500,
+      "days": 4,
+      "credit": false,
+      "hidden": false,
+      "offer": 0,
+      "name": {
+        "en": "Bathroom",
+        "ar": "حمام"
+      },
+      "scope": {
+        "en": "One bathroom up to 6 m² · 3D renders · tile layout & wall elevations · 1 revision.",
+        "ar": "حمام واحد حتى ٦ م² · صور 3D · توزيع السيراميك وواجهات الحوائط · تعديل واحد."
+      }
+    },
+    {
+      "id": "tv",
+      "code": "T-01",
+      "price": 2000,
+      "days": 3,
+      "credit": false,
+      "hidden": false,
+      "offer": 0,
+      "name": {
+        "en": "TV Unit",
+        "ar": "وحدة تليفزيون"
+      },
+      "scope": {
+        "en": "One TV wall up to 4 m wide · 3D render · execution drawing with dimensions · 1 revision.",
+        "ar": "حائط واحد حتى ٤ متر عرض · صورة 3D · رسم تنفيذي بالمقاسات · تعديل واحد."
+      }
+    },
+    {
+      "id": "wardrobe",
+      "code": "W-01",
+      "price": 1000,
+      "days": 3,
+      "credit": false,
+      "hidden": false,
+      "offer": 0,
+      "name": {
+        "en": "Wardrobe",
+        "ar": "دولاب"
+      },
+      "scope": {
+        "en": "One wardrobe · 3D render · inside layout & execution drawing with dimensions · 1 revision.",
+        "ar": "دولاب واحد · صورة 3D · تقسيم داخلي ورسم تنفيذي بالمقاسات · تعديل واحد."
+      }
+    },
+    {
+      "id": "dressing",
+      "code": "D-01",
+      "price": 3000,
+      "days": 4,
+      "credit": true,
+      "hidden": false,
+      "offer": 0,
+      "name": {
+        "en": "Dressing Room",
+        "ar": "غرفة ملابس"
+      },
+      "scope": {
+        "en": "Up to 3 walls · 3D renders · shelving layout with dimensions · 1 revision.",
+        "ar": "حتى ٣ حوائط · صور 3D · توزيع الأرفف بالمقاسات · تعديل واحد."
+      }
+    }
+  ],
+  "perMeter": [
+    {
+      "id": "2d",
+      "code": "P-2D",
+      "rate": 50,
+      "min": 50,
+      "days": 5,
+      "hidden": false,
+      "offer": 0,
+      "name": {
+        "en": "2D Layout",
+        "ar": "توزيع 2D"
+      },
+      "desc": {
+        "en": "Furniture layout for the whole unit.",
+        "ar": "توزيع الأثاث للوحدة كاملة."
+      }
+    },
+    {
+      "id": "3d",
+      "code": "P-3D",
+      "rate": 150,
+      "min": 50,
+      "days": 10,
+      "hidden": false,
+      "offer": 0,
+      "name": {
+        "en": "3D Interior",
+        "ar": "تصميم 3D"
+      },
+      "desc": {
+        "en": "Full 3D design, realistic renders of every room.",
+        "ar": "تصميم 3D كامل بصور واقعية لكل الغرف."
+      }
+    },
+    {
+      "id": "tech",
+      "code": "P-3T",
+      "rate": 200,
+      "min": 50,
+      "days": 14,
+      "hidden": false,
+      "offer": 0,
+      "name": {
+        "en": "3D + Technical Drawings",
+        "ar": "3D + رسومات تنفيذية"
+      },
+      "desc": {
+        "en": "Full 3D design plus execution drawings: electrical, plumbing, ceilings, flooring.",
+        "ar": "تصميم 3D كامل مع رسومات تنفيذية: كهرباء، سباكة، أسقف، أرضيات."
+      }
+    }
+  ],
+  "execution": [
+    {
+      "id": "exec-finishing",
+      "code": "X-FN",
+      "credit": false,
+      "hidden": false,
+      "name": {
+        "en": "Finishing Works",
+        "ar": "تشطيبات"
+      },
+      "desc": {
+        "en": "Full apartment and villa finishing: plastering, electrical, plumbing, flooring, ceilings, paint.",
+        "ar": "تشطيب شقق وفيلات كامل: محارة، كهرباء، سباكة، أرضيات، أسقف، دهانات."
+      }
+    },
+    {
+      "id": "exec-kitchen",
+      "code": "X-KT",
+      "credit": true,
+      "hidden": false,
+      "name": {
+        "en": "Kitchens",
+        "ar": "تنفيذ مطابخ"
+      },
+      "desc": {
+        "en": "Manufactured to your design, delivered and installed.",
+        "ar": "تصنيع حسب تصميمك، توريد وتركيب."
+      }
+    },
+    {
+      "id": "exec-dressing",
+      "code": "X-DR",
+      "credit": true,
+      "hidden": false,
+      "name": {
+        "en": "Dressing Rooms",
+        "ar": "تنفيذ غرف ملابس"
+      },
+      "desc": {
+        "en": "Manufactured to your design, delivered and installed.",
+        "ar": "تصنيع حسب تصميمك، توريد وتركيب."
+      }
+    }
+  ],
+  "portfolio": [
+    {
+      "src": "work/tv-wall-marble.jpg",
+      "w": 1184,
+      "h": 880,
+      "order": "tv",
+      "en": "Marble TV wall with walnut shelving",
+      "ar": "حائط تليفزيون رخام بمكتبة جوز",
+      "hidden": false
+    },
+    {
+      "src": "work/kitchen-oak-coffee.jpg",
+      "w": 1400,
+      "h": 781,
+      "order": "kitchen",
+      "en": "Oak kitchen and coffee station, black marble",
+      "ar": "مطبخ أرو وركن قهوة برخام أسود",
+      "hidden": false
+    },
+    {
+      "src": "work/bathroom-green-cutaway.jpg",
+      "w": 912,
+      "h": 1136,
+      "order": "bathroom",
+      "en": "Bathroom, full 3D model",
+      "ar": "حمام، موديل 3D كامل",
+      "hidden": false
+    },
+    {
+      "src": "work/coffee-niche-marble.jpg",
+      "w": 781,
+      "h": 1400,
+      "order": "3d",
+      "en": "Coffee corner in an arched marble niche",
+      "ar": "ركن قهوة في نيش رخام مقوّس",
+      "hidden": false
+    },
+    {
+      "src": "work/bathroom-checkered.jpg",
+      "w": 934,
+      "h": 1400,
+      "order": "bathroom",
+      "en": "Guest bathroom in burgundy and checkered marble",
+      "ar": "حمام ضيوف عنابي برخام شطرنج",
+      "hidden": false
+    },
+    {
+      "src": "work/dressing-room-walnut.jpg",
+      "w": 958,
+      "h": 1120,
+      "order": "dressing",
+      "en": "Walnut dressing room with LED shelving",
+      "ar": "غرفة ملابس جوز بإضاءة LED",
+      "hidden": false
+    },
+    {
+      "src": "work/kitchen-burgundy-sink.jpg",
+      "w": 896,
+      "h": 1152,
+      "order": "kitchen",
+      "en": "Kitchen in burgundy zellige and wood",
+      "ar": "مطبخ زليج عنابي وخشب",
+      "hidden": false
+    },
+    {
+      "src": "work/tv-wall-marble-shelves.jpg",
+      "w": 1400,
+      "h": 586,
+      "order": "tv",
+      "en": "Marble TV wall with open shelving",
+      "ar": "حائط تليفزيون رخام بمكتبة مفتوحة",
+      "hidden": false
+    },
+    {
+      "src": "work/bedroom-coastal.jpg",
+      "w": 1152,
+      "h": 864,
+      "order": "3d",
+      "en": "Bedroom in rattan and sand tones",
+      "ar": "غرفة نوم راتان بألوان رملية",
+      "hidden": false
+    },
+    {
+      "src": "work/living-room-marble.jpg",
+      "w": 1400,
+      "h": 1045,
+      "order": "3d",
+      "en": "Living room, full 3D design",
+      "ar": "ريسبشن، تصميم 3D كامل",
+      "hidden": false
+    },
+    {
+      "src": "work/bathroom-green.jpg",
+      "w": 912,
+      "h": 1136,
+      "order": "bathroom",
+      "en": "Green zellige and terrazzo bathroom",
+      "ar": "حمام زليج أخضر وتيرازو",
+      "hidden": false
+    },
+    {
+      "src": "work/kitchen-compact.jpg",
+      "w": 710,
+      "h": 920,
+      "order": "kitchen",
+      "en": "Compact kitchen in oak and marble",
+      "ar": "مطبخ صغير أرو ورخام",
+      "hidden": false
+    },
+    {
+      "src": "work/bathroom-vanity.jpg",
+      "w": 843,
+      "h": 1264,
+      "order": "bathroom",
+      "en": "Bathroom vanity with marble basin",
+      "ar": "حوض حمام رخام",
+      "hidden": false
+    },
+    {
+      "src": "work/wardrobe-walnut-light.jpg",
+      "w": 976,
+      "h": 1078,
+      "order": "wardrobe",
+      "en": "Wardrobe wall with hidden door",
+      "ar": "حائط دواليب بباب مخفي",
+      "hidden": false
+    },
+    {
+      "src": "work/kitchen-arch.jpg",
+      "w": 586,
+      "h": 1400,
+      "order": "kitchen",
+      "en": "Kitchen through the arch",
+      "ar": "مطبخ من ورا القوس",
+      "hidden": false
+    },
+    {
+      "src": "work/bedroom-coastal-detail.jpg",
+      "w": 1152,
+      "h": 864,
+      "order": "3d",
+      "en": "Bedroom detail",
+      "ar": "تفصيلة غرفة نوم",
+      "hidden": false
+    },
+    {
+      "src": "work/tv-wall-marble-detail.jpg",
+      "w": 1400,
+      "h": 586,
+      "order": "tv",
+      "en": "TV wall detail",
+      "ar": "تفصيلة حائط تليفزيون",
+      "hidden": false
+    },
+    {
+      "src": "work/wardrobe-walnut.jpg",
+      "w": 976,
+      "h": 1078,
+      "order": "wardrobe",
+      "en": "Full-height walnut wardrobe",
+      "ar": "دولاب جوز لحد السقف",
+      "hidden": false
+    }
+  ]
+}
