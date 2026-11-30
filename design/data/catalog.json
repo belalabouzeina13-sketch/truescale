@@ -203,7 +203,8 @@
       "order": "tv",
       "en": "Marble TV wall with walnut shelving",
       "ar": "حائط تليفزيون رخام بمكتبة جوز",
-      "hidden": false
+      "hidden": false,
+      "m": "work/tv-wall-marble-m.jpg"
     },
     {
       "src": "work/kitchen-oak-coffee.jpg",
@@ -212,7 +213,8 @@
       "order": "kitchen",
       "en": "Oak kitchen and coffee station, black marble",
       "ar": "مطبخ أرو وركن قهوة برخام أسود",
-      "hidden": false
+      "hidden": false,
+      "m": "work/kitchen-oak-coffee-m.jpg"
     },
     {
       "src": "work/bathroom-green-cutaway.jpg",
@@ -221,7 +223,8 @@
       "order": "bathroom",
       "en": "Bathroom, full 3D model",
       "ar": "حمام، موديل 3D كامل",
-      "hidden": false
+      "hidden": false,
+      "m": "work/bathroom-green-cutaway-m.jpg"
     },
     {
       "src": "work/coffee-niche-marble.jpg",
@@ -230,7 +233,8 @@
       "order": "3d",
       "en": "Coffee corner in an arched marble niche",
       "ar": "ركن قهوة في نيش رخام مقوّس",
-      "hidden": false
+      "hidden": false,
+      "m": "work/coffee-niche-marble-m.jpg"
     },
     {
       "src": "work/bathroom-checkered.jpg",
@@ -239,7 +243,8 @@
       "order": "bathroom",
       "en": "Guest bathroom in burgundy and checkered marble",
       "ar": "حمام ضيوف عنابي برخام شطرنج",
-      "hidden": false
+      "hidden": false,
+      "m": "work/bathroom-checkered-m.jpg"
     },
     {
       "src": "work/dressing-room-walnut.jpg",
@@ -248,7 +253,8 @@
       "order": "dressing",
       "en": "Walnut dressing room with LED shelving",
       "ar": "غرفة ملابس جوز بإضاءة LED",
-      "hidden": false
+      "hidden": false,
+      "m": "work/dressing-room-walnut-m.jpg"
     },
     {
       "src": "work/kitchen-burgundy-sink.jpg",
@@ -257,7 +263,8 @@
       "order": "kitchen",
       "en": "Kitchen in burgundy zellige and wood",
       "ar": "مطبخ زليج عنابي وخشب",
-      "hidden": false
+      "hidden": false,
+      "m": "work/kitchen-burgundy-sink-m.jpg"
     },
     {
       "src": "work/tv-wall-marble-shelves.jpg",
@@ -266,7 +273,8 @@
       "order": "tv",
       "en": "Marble TV wall with open shelving",
       "ar": "حائط تليفزيون رخام بمكتبة مفتوحة",
-      "hidden": false
+      "hidden": false,
+      "m": "work/tv-wall-marble-shelves-m.jpg"
     },
     {
       "src": "work/bedroom-coastal.jpg",
@@ -275,7 +283,8 @@
       "order": "3d",
       "en": "Bedroom in rattan and sand tones",
       "ar": "غرفة نوم راتان بألوان رملية",
-      "hidden": false
+      "hidden": false,
+      "m": "work/bedroom-coastal-m.jpg"
     },
     {
       "src": "work/living-room-marble.jpg",
@@ -284,7 +293,8 @@
       "order": "3d",
       "en": "Living room, full 3D design",
       "ar": "ريسبشن، تصميم 3D كامل",
-      "hidden": false
+      "hidden": false,
+      "m": "work/living-room-marble-m.jpg"
     },
     {
       "src": "work/bathroom-green.jpg",
@@ -293,7 +303,8 @@
       "order": "bathroom",
       "en": "Green zellige and terrazzo bathroom",
       "ar": "حمام زليج أخضر وتيرازو",
-      "hidden": false
+      "hidden": false,
+      "m": "work/bathroom-green-m.jpg"
     },
     {
       "src": "work/kitchen-compact.jpg",
@@ -302,7 +313,8 @@
       "order": "kitchen",
       "en": "Compact kitchen in oak and marble",
       "ar": "مطبخ صغير أرو ورخام",
-      "hidden": false
+      "hidden": false,
+      "m": "work/kitchen-compact-m.jpg"
     },
     {
       "src": "work/bathroom-vanity.jpg",
@@ -311,7 +323,8 @@
       "order": "bathroom",
       "en": "Bathroom vanity with marble basin",
       "ar": "حوض حمام رخام",
-      "hidden": false
+      "hidden": false,
+      "m": "work/bathroom-vanity-m.jpg"
     },
     {
       "src": "work/wardrobe-walnut-light.jpg",
@@ -320,7 +333,8 @@
       "order": "wardrobe",
       "en": "Wardrobe wall with hidden door",
       "ar": "حائط دواليب بباب مخفي",
-      "hidden": false
+      "hidden": false,
+      "m": "work/wardrobe-walnut-light-m.jpg"
     },
     {
       "src": "work/kitchen-arch.jpg",
@@ -329,7 +343,8 @@
       "order": "kitchen",
       "en": "Kitchen through the arch",
       "ar": "مطبخ من ورا القوس",
-      "hidden": false
+      "hidden": false,
+      "m": "work/kitchen-arch-m.jpg"
     },
     {
       "src": "work/bedroom-coastal-detail.jpg",
@@ -338,7 +353,8 @@
       "order": "3d",
       "en": "Bedroom detail",
       "ar": "تفصيلة غرفة نوم",
-      "hidden": false
+      "hidden": false,
+      "m": "work/bedroom-coastal-detail-m.jpg"
     },
     {
       "src": "work/tv-wall-marble-detail.jpg",
@@ -347,7 +363,8 @@
       "order": "tv",
       "en": "TV wall detail",
       "ar": "تفصيلة حائط تليفزيون",
-      "hidden": false
+      "hidden": false,
+      "m": "work/tv-wall-marble-detail-m.jpg"
     },
     {
       "src": "work/wardrobe-walnut.jpg",
@@ -356,7 +373,8 @@
       "order": "wardrobe",
       "en": "Full-height walnut wardrobe",
       "ar": "دولاب جوز لحد السقف",
-      "hidden": false
+      "hidden": false,
+      "m": "work/wardrobe-walnut-m.jpg"
     }
   ],
   "updated": "2026-11-30T12:57:58.132Z"

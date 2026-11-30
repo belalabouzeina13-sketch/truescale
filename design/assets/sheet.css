@@ -2,7 +2,7 @@
 :root{
   color-scheme:light;
   --paper:#efeae1;--paper-2:#e7e1d5;--ink:#191714;--ink-2:#55504a;--rule:rgba(25,23,20,.85);--hair:rgba(25,23,20,.16);
-  --grid:rgba(25,23,20,.045);--red:#c8361f;--on-ink:#efeae1;
+  --grid:rgba(25,23,20,.045);--red:#b8311c;--on-ink:#efeae1;
   --disp:"Archivo","Reem Kufi",sans-serif;--body:"Archivo","IBM Plex Sans Arabic",sans-serif;--mono:"IBM Plex Mono","IBM Plex Sans Arabic",monospace;
 }
 *{box-sizing:border-box;border-radius:0}

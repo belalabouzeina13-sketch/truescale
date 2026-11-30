@@ -23,14 +23,19 @@
  *     in GA4_PROPERTY_ID below, save, and deploy a new version.
  */
 
-const GA4_PROPERTY_ID = '';
+const GA4_PROPERTY_ID = '566314798';
+
+// Prices are re-checked against the website's own price list. Only these sites are trusted.
+const SITES = ['https://belalabouzeina.pages.dev', 'https://polish.belalabouzeina.pages.dev'];
+const TZ = 'Africa/Cairo';
+const MAX_ORDERS_PER_HOUR = 30, MAX_ORDERS_PER_DAY = 150;
 
 const SHEET_NAME = 'BADH Orders';
 const FOLDER_NAME = 'BADH Orders — files';
 const STATUSES = ['New', 'Payment confirmed', 'In progress', 'Delivered', 'Balance paid', 'Cancelled'];
 const HEADERS = ['Received', 'Order no.', 'Type', 'Item', 'Area / measurement', 'Total (EGP)', 'Paid now (EGP)',
   'Balance (EGP)', 'Name', 'Phone', 'Location', 'Design order ref', 'Notes', 'Payment screenshot', 'Plans / photos',
-  'Status', 'Language'];
+  'Status', 'Language', 'Price check'];
 const MAX_FILES = 5;
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
@@ -147,37 +152,40 @@ function doPost(e) {
     if (d.website) return json({ ok: true }); // spam trap: humans never fill this hidden field
     const err = validate(d);
     if (err) return json({ ok: false, error: err });
+    if (!underLimit()) return json({ ok: false, error: 'busy' });
 
     const props = PropertiesService.getScriptProperties();
     if (!props.getProperty('SHEET_ID')) setup();
     const ss = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
     const root = DriveApp.getFolderById(props.getProperty('FOLDER_ID'));
+    const check = priceCheck(d);
 
-    const id = clean(d.id, 20);
-    const files = d.files || [];
-    let shotUrl = '', planUrls = [];
-    if (files.length) {
-      const folder = root.createFolder(id + ' · ' + clean(d.name, 40));
-      files.forEach(function (f, i) {
-        const bytes = Utilities.base64Decode(f.data);
-        const name = (f.role === 'payment' ? 'payment-' : 'plan-' + i + '-') + clean(f.name, 60).replace(/[\\/]/g, '_');
-        const file = folder.createFile(Utilities.newBlob(bytes, f.type, name));
-        if (f.role === 'payment') shotUrl = file.getUrl(); else planUrls.push(file.getUrl());
-      });
-    }
+    // Decode every file first, so a bad file never leaves an empty folder behind.
+    const blobs = (d.files || []).map(function (f, i) {
+      const name = (f.role === 'payment' ? 'payment-' : 'plan-' + i + '-') + clean(f.name, 60).replace(/[\\/]/g, '_');
+      return { role: f.role, blob: Utilities.newBlob(Utilities.base64Decode(f.data), f.type, name) };
+    });
 
     lock.waitLock(20000);
     const sh = ss.getSheets()[0];
+    ensureHeaders(sh);
+    let id = clean(d.id, 20);
+    if (sh.createTextFinder(id).matchEntireCell(true).findNext()) id = id + '-' + Math.random().toString(36).slice(2, 5).toUpperCase();
+    let shotUrl = '', planUrls = [];
+    if (blobs.length) {
+      const folder = root.createFolder(id + ' · ' + clean(d.name, 40));
+      blobs.forEach(function (b) { const url = folder.createFile(b.blob).getUrl(); if (b.role === 'payment') shotUrl = url; else planUrls.push(url); });
+    }
     const row = [new Date(), id, clean(d.type, 20), clean(d.item, 80), clean(d.area, 80), num(d.total), num(d.due),
       num(d.total) - num(d.due), clean(d.name, 80), clean(d.phone, 30), clean(d.location, 120), clean(d.ref, 30),
-      clean(d.notes, 1000), shotUrl, planUrls.join('\n'), 'New', clean(d.lang, 5)];
+      clean(d.notes, 1000), shotUrl, planUrls.join('\n'), 'New', clean(d.lang, 5), check];
     sh.appendRow(row.map(safe));
     const r = sh.getLastRow();
     sh.getRange(r, HEADERS.indexOf('Status') + 1).setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build());
     lock.releaseLock();
 
-    notify(d, id, shotUrl, planUrls, ss.getUrl());
+    try { notify(d, id, shotUrl, planUrls, ss.getUrl(), check); } catch (_) {} // a full email quota must never fail the order
     return json({ ok: true, id: id });
   } catch (x) {
     return json({ ok: false, error: 'server' });
@@ -202,11 +210,14 @@ function validate(d) {
   }
   if (total > MAX_TOTAL_BYTES) return 'file-size';
   if (d.type !== 'execution' && !files.some(function (f) { return f.role === 'payment'; })) return 'payment';
+  if (files.some(function (f) { return f.role !== 'payment' && f.role !== 'plan'; })) return 'files';
+  if (num(d.due) > num(d.total)) return 'amount';
   return '';
 }
 
-function notify(d, id, shotUrl, planUrls, sheetUrl) {
+function notify(d, id, shotUrl, planUrls, sheetUrl, check) {
   const lines = [
+    /^OK/.test(check || 'OK') ? '' : '⚠️ ' + check,
     'New ' + (d.type === 'execution' ? 'execution request' : 'order') + ': ' + id,
     'Item: ' + clean(d.item, 80),
     d.area ? 'Area / measurement: ' + clean(d.area, 80) : '',
@@ -222,11 +233,58 @@ function notify(d, id, shotUrl, planUrls, sheetUrl) {
     'All orders: ' + sheetUrl
   ].filter(String);
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
-    'BADH ' + (d.type === 'execution' ? 'request ' : 'order ') + id + ' · ' + clean(d.item, 60), lines.join('\n'));
+    (/^OK/.test(check || 'OK') ? '' : '⚠️ CHECK PRICE · ') + 'BADH ' + (d.type === 'execution' ? 'request ' : 'order ') + id + ' · ' + clean(d.item, 60), lines.join('\n'));
 }
 
 function clean(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max); }
 function num(v) { const n = Number(v); return isFinite(n) && n >= 0 ? Math.round(n) : 0; }
-/** Stop text that starts with = + - @ from being run as a spreadsheet formula. */
-function safe(v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v; }
+/** Store text exactly as typed: keeps phone numbers' leading 0, stops formulas (= + - @) and
+ *  automatic number/date conversion. Web links stay as they are so they remain clickable. */
+function safe(v) { return typeof v === 'string' && v !== '' && !/^https:\/\//.test(v) ? "'" + v : v; }
+
+function ensureHeaders(sh) {
+  const n = sh.getLastColumn();
+  if (n < HEADERS.length) sh.getRange(1, n + 1, 1, HEADERS.length - n).setValues([HEADERS.slice(n)]).setFontWeight('bold').setBackground('#efeae1');
+}
+
+/** At most MAX_ORDERS_PER_HOUR / _PER_DAY orders, so a bot cannot flood the sheet, Drive or email. */
+function underLimit() {
+  const c = CacheService.getScriptCache(), now = new Date();
+  const h = 'n-h-' + Utilities.formatDate(now, TZ, 'yyyyMMddHH'), dk = 'n-d-' + Utilities.formatDate(now, TZ, 'yyyyMMdd');
+  const nh = Number(c.get(h) || 0), nd = Number(c.get(dk) || 0);
+  if (nh >= MAX_ORDERS_PER_HOUR || nd >= MAX_ORDERS_PER_DAY) return false;
+  c.put(h, String(nh + 1), 3700); c.put(dk, String(nd + 1), 21600 * 4);
+  return true;
+}
+
+/** Recalculate the price from the website's price list and compare with what the order says. */
+function priceCheck(d) {
+  if (d.type === 'execution') return 'OK (no payment)';
+  try {
+    const site = SITES.indexOf(d.site) >= 0 ? d.site : SITES[0];
+    const cache = CacheService.getScriptCache(), ck = 'cat:' + site;
+    let txt = cache.get(ck);
+    if (!txt) { txt = UrlFetchApp.fetch(site + '/data/catalog.json', { muteHttpExceptions: true }).getContentText(); if (txt.length < 90000) cache.put(ck, txt, 300); }
+    const cat = JSON.parse(txt), today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    const sale = cat.sale || {}, saleOn = sale.percent > 0 && (!sale.ends || today <= sale.ends);
+    const eff = function (x, base) { if (x.offer > 0 && x.offer < base) return x.offer; return saleOn ? Math.round(base * (1 - sale.percent / 100)) : base; };
+    const code = String(d.item || '').split(' · ')[0];
+    let total;
+    if (d.type === 'design') {
+      const p = (cat.packages || []).filter(function (x) { return x.code === code; })[0];
+      if (!p) return 'CHECK: design ' + code + ' not in price list';
+      total = eff(p, p.price) + (/^Site measurement/.test(d.area || '') ? (cat.measureFee || 0) : 0);
+    } else {
+      const m = (cat.perMeter || []).filter(function (x) { return x.code === code; })[0];
+      if (!m) return 'CHECK: service ' + code + ' not in price list';
+      const area = Math.max(parseFloat(String(d.area || '').replace(/,/g, '')) || 0, m.min || 0);
+      total = Math.round(area * eff(m, m.rate));
+    }
+    const due = Math.round(total * (cat.deposit || 1));
+    if (num(d.total) === total && Math.abs(num(d.due) - due) <= 1) return 'OK';
+    return 'CHECK: expected total ' + total + ', deposit ' + due + ' EGP — order says ' + num(d.total) + ' / ' + num(d.due);
+  } catch (x) {
+    return 'Not checked (price list unavailable)';
+  }
+}
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

@@ -211,8 +211,16 @@ table.t td.num{font-family:var(--mono);text-align:end;white-space:nowrap}
         <label class="f"><span>Branch the website is served from</span><input type="text" id="ghBranch" spellcheck="false"></label>
       </details>
     </div>
+    <label class="chk"><input type="checkbox" id="remember"> Remember on this device (only on your own computer)</label>
     <div class="addbar"><button class="btn" type="button" id="saveSettings"><span>Save &amp; connect</span></button><button class="btn out" type="button" id="forget"><span>Forget keys on this device</span></button></div>
     <p class="err" id="setMsg" hidden></p>
+    <div class="card lock" style="margin-top:8px">
+      <h3>Connect my phone</h3>
+      <p class="hint" style="margin-top:-4px">Shows a QR code. Scan it with your phone's camera and the back office opens on your phone, already connected and remembered. Only show it to your own phone: whoever scans it can manage your site.</p>
+      <div class="addbar"><button class="btn out" type="button" id="qrBtn"><span>Show QR code</span></button></div>
+      <div id="qrBox" hidden style="background:#fff;padding:14px;display:inline-block;border:1.5px solid var(--rule)"></div>
+      <p class="hint" id="qrNote" hidden>Hides by itself in 60 seconds.</p>
+    </div>
     <h3 style="margin-top:24px">Version history</h3>
     <p class="lead">Every save of prices, services and gallery is kept. Restore one, then press Save to put it live.</p>
     <div id="history"><p class="empty">Connect GitHub to see the history.</p></div>
@@ -236,10 +244,12 @@ const egp = n => num(n) + ' EGP';
 const CAT_PATH = 'design/data/catalog.json', WORK_DIR = 'design/work/';
 const STATUSES = ['New', 'Payment confirmed', 'In progress', 'Delivered', 'Balance paid', 'Cancelled'];
 const PAID = ['Payment confirmed', 'In progress', 'Delivered', 'Balance paid'];
-const S = (() => { try { return JSON.parse(localStorage.getItem('badhAdmin') || '{}'); } catch (e) { return {}; } })();
+// Keys live only in this tab unless "Remember on this device" is ticked.
+const S = (() => { try { return JSON.parse(localStorage.getItem('badhAdmin') || sessionStorage.getItem('badhAdmin') || '{}'); } catch (e) { return {}; } })();
+if (S.remember === undefined && (S.key || S.token)) { try { if (localStorage.getItem('badhAdmin')) S.remember = true; } catch (e) {} } // keys saved before this update stay remembered
 const defBranch = location.hostname.split('.')[0] === 'polish' ? 'polish' : 'main';
 const cfg = () => ({ token: S.token || '', key: S.key || '', repo: S.repo || 'belalabouzeina13-sketch/truescale', branch: S.branch || defBranch });
-function store(){ try { localStorage.setItem('badhAdmin', JSON.stringify(S)); } catch (e) {} }
+function store(){ try { const v = JSON.stringify(S); if (S.remember) { localStorage.setItem('badhAdmin', v); sessionStorage.removeItem('badhAdmin'); } else { sessionStorage.setItem('badhAdmin', v); localStorage.removeItem('badhAdmin'); } } catch (e) {} }
 function toast(m, ms = 3500){ const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
 function slug(s){ return String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'item'; }
 
@@ -290,11 +300,11 @@ async function commit(entries, message){
 }
 
 /* ============ catalog state ============ */
-let CAT = null, SAVED = '', pendingImgs = {}; // src -> Blob for new uploads
+let CAT = null, SAVED = '', pendingImgs = {}, CAT_SHA = ''; // CAT_SHA: version of catalog.json this page started from
 const dirty = () => CAT && JSON.stringify(CAT) !== SAVED;
 async function loadCatalog(){
   let txt;
-  try { txt = cfg().token ? await gh(`/contents/${CAT_PATH}?ref=${cfg().branch}`, { raw: true }) : await (await fetch('../data/catalog.json', { cache: 'no-cache' })).text(); }
+  try { if (cfg().token) { const f = await gh(`/contents/${CAT_PATH}?ref=${cfg().branch}`); CAT_SHA = f.sha; txt = new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g, '')), c => c.charCodeAt(0))); } else { CAT_SHA = ''; txt = await (await fetch('../data/catalog.json', { cache: 'no-cache' })).text(); } }
   catch (e) { txt = await (await fetch('../data/catalog.json', { cache: 'no-cache' })).text(); toast(e.message); }
   CAT = JSON.parse(txt); SAVED = JSON.stringify(CAT); pendingImgs = {};
   renderCatalog();
@@ -419,7 +429,7 @@ function renderGallery(){
     <img src="${pendingImgs[w.src] ? pendingImgs[w.src].url : '../' + esc(w.src)}" alt="" loading="lazy">
     <div class="hd"><span class="mono muted">${i + 1}${pendingImgs[w.src] ? ' · new' : ''}</span>${tools('portfolio', i)}</div>
     ${inp('Caption (English)', `portfolio.${i}.en`)}${inp('Caption (Arabic)', `portfolio.${i}.ar`)}
-    <label class="f"><span>"Order a design like this" opens</span><select data-k="portfolio.${i}.order">${opts.map(([v, n]) => `<option value="${esc(v)}" ${v === w.order ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="" ${!w.order ? 'selected' : ''}>— no button —</option></select></label>
+    <label class="f"><span>"Order a design like this" opens</span><select data-k="portfolio.${i}.order">${opts.map(([v, n]) => `<option value="${esc(v)}" ${v === w.order ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="" ${!opts.some(o => o[0] === w.order) ? 'selected' : ''}>— no button —</option></select></label>
     ${inp('Hide from the website', `portfolio.${i}.hidden`, 'check')}
   </div>`).join('');
 }
@@ -432,9 +442,12 @@ $('galUp').addEventListener('change', async e => {
       const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
       c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
       const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
-      const src = `work/${slug(f.name.replace(/\.\w+$/, ''))}-${Date.now().toString(36)}.jpg`;
-      pendingImgs[src] = { blob, url: URL.createObjectURL(blob) };
-      CAT.portfolio.unshift({ src, w: c.width, h: c.height, order: CAT.packages[0]?.id || '', en: '', ar: '', hidden: false });
+      const base = `work/${slug(f.name.replace(/\.\w+$/, ''))}-${Date.now().toString(36)}`, src = base + '.jpg', m = base + '-m.jpg';
+      const k2 = Math.min(1, 700 / Math.max(c.width, c.height)), c2 = document.createElement('canvas'); c2.width = Math.round(c.width * k2); c2.height = Math.round(c.height * k2);
+      c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height);
+      const small = await new Promise(r => c2.toBlob(r, 'image/jpeg', 0.78));
+      pendingImgs[src] = { blob, url: URL.createObjectURL(blob) }; pendingImgs[m] = { blob: small, url: '' };
+      CAT.portfolio.unshift({ src, m, w: c.width, h: c.height, order: CAT.packages[0]?.id || '', en: '', ar: '', hidden: false });
     } catch (err) { toast(`Could not read ${f.name}. Use JPG or PNG.`); }
   }
   renderGallery(); touch(); toast('Added at the top. Write captions, then save.');
@@ -465,17 +478,18 @@ $('save').addEventListener('click', async () => {
   const btn = $('save'); btn.disabled = true; $('saveMsg').textContent = 'Saving…';
   try {
     const entries = [];
-    const used = new Set(CAT.portfolio.map(w => w.src));
+    const used = new Set(CAT.portfolio.flatMap(w => [w.src, w.m].filter(Boolean)));
     for (const [src, p] of Object.entries(pendingImgs)) if (used.has(src)) {
       const b = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: b64(await p.blob.arrayBuffer()), encoding: 'base64' }) });
       entries.push({ path: 'design/' + src, mode: '100644', type: 'blob', sha: b.sha });
     }
     // Image files are never deleted, so restoring an older version always has its pictures.
+    if (CAT_SHA) { const now = await gh(`/contents/${CAT_PATH}?ref=${cfg().branch}`); if (now.sha !== CAT_SHA) throw new Error('Prices were changed from another device or tab since you opened this page. Copy your changes, press Discard, reload the page and redo them.'); }
     CAT.version = (CAT.version || 1) + 1; CAT.updated = new Date().toISOString();
     const cb = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: utf8b64(JSON.stringify(CAT, null, 2) + '\n'), encoding: 'base64' }) });
     entries.push({ path: CAT_PATH, mode: '100644', type: 'blob', sha: cb.sha });
     await commit(entries, 'Back office: ' + summary());
-    SAVED = JSON.stringify(CAT); pendingImgs = {}; renderCatalog();
+    CAT_SHA = cb.sha; SAVED = JSON.stringify(CAT); pendingImgs = {}; renderCatalog();
     toast('Saved. The website updates in about 1 minute.', 6000);
   } catch (err) { $('saveMsg').textContent = 'Not saved: ' + err.message; btn.disabled = false; return; }
   btn.disabled = false;
@@ -494,7 +508,7 @@ async function loadHistory(){
 document.addEventListener('click', async e => {
   const r = e.target.closest('[data-restore]'); if (!r) return;
   if (dirty() && !confirm('You have unsaved changes. Replace them with this older version?')) return;
-  try { CAT = JSON.parse(await gh(`/contents/${CAT_PATH}?ref=${r.dataset.restore}`, { raw: true })); pendingImgs = {}; renderCatalog(); showTab('designs'); toast('Older version loaded. Check it, then press "Save & publish".', 6000); }
+  try { CAT_SHA = (await gh(`/contents/${CAT_PATH}?ref=${cfg().branch}`)).sha; CAT = JSON.parse(await gh(`/contents/${CAT_PATH}?ref=${r.dataset.restore}`, { raw: true })); pendingImgs = {}; renderCatalog(); showTab('designs'); toast('Older version loaded. Check it, then press "Save & publish".', 6000); }
   catch (err) { toast(err.message); }
 });
 
@@ -511,6 +525,7 @@ async function loadOrders(force){
   return loadingOrders;
 }
 const F = (o, k) => o[k] ?? '';
+const safeUrl = u => /^https:\/\//.test(String(u)) ? String(u) : '';
 function renderOrders(){
   if (!ORDERS) return;
   const groups = { Open: o => !['Balance paid', 'Cancelled'].includes(o.Status), All: () => true, ...Object.fromEntries(STATUSES.map(s => [s, o => o.Status === s])) };
@@ -522,17 +537,18 @@ function renderOrders(){
   $('ordBody').innerHTML = `<div class="tw"><table class="t"><tr><th>Received</th><th>Order</th><th>Item</th><th style="text-align:end">Total</th><th style="text-align:end">Paid now</th><th style="text-align:end">Balance</th><th>Customer</th><th>Status</th></tr>${list.map(o => {
     const wa = String(F(o,'Phone')).replace(/\D/g, '').replace(/^0/, '20');
     return `<tr><td class="num" style="text-align:start">${new Date(F(o,'Received')).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
-    <td><b>${esc(F(o,'Order no.'))}</b><br><span class="mono muted">${esc(F(o,'Type'))}</span></td><td>${esc(F(o,'Item'))}</td>
+    <td><b>${esc(F(o,'Order no.'))}</b><br><span class="mono muted">${esc(F(o,'Type'))}</span>${/^CHECK/.test(F(o,'Price check')) ? `<br><span class="hint red">⚠️ price</span>` : ''}</td><td>${esc(F(o,'Item'))}</td>
     <td class="num">${num(F(o,'Total (EGP)'))}</td><td class="num">${num(F(o,'Paid now (EGP)'))}</td><td class="num">${num(F(o,'Balance (EGP)'))}</td>
     <td>${esc(F(o,'Name'))}<br><a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="mono">${esc(F(o,'Phone'))}</a></td>
     <td><select class="st" data-s="${esc(o.Status)}" data-row="${o.row}" data-id="${esc(F(o,'Order no.'))}">${STATUSES.map(s => `<option ${s === o.Status ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr>
     <tr class="det"><td></td><td colspan="7">
+      ${/^CHECK/.test(F(o,'Price check')) ? `<div class="hint red">⚠️ ${esc(F(o,'Price check'))}</div>` : ''}
       ${F(o,'Area / measurement') ? `<div>Measurement / area: ${esc(F(o,'Area / measurement'))}</div>` : ''}${F(o,'Location') ? `<div>Location: ${esc(F(o,'Location'))}</div>` : ''}
       ${F(o,'Design order ref') ? `<div>Design order: ${esc(F(o,'Design order ref'))}</div>` : ''}${F(o,'Notes') ? `<div>Notes: ${esc(F(o,'Notes'))}</div>` : ''}
-      ${F(o,'Payment screenshot') ? `<div><a href="${esc(F(o,'Payment screenshot'))}" target="_blank" rel="noopener">Payment screenshot ↗</a></div>` : ''}
-      ${String(F(o,'Plans / photos')).split('\n').filter(Boolean).map((u, i) => `<div><a href="${esc(u)}" target="_blank" rel="noopener">Plan / photo ${i + 1} ↗</a></div>`).join('')}
+      ${safeUrl(F(o,'Payment screenshot')) ? `<div><a href="${esc(safeUrl(F(o,'Payment screenshot')))}" target="_blank" rel="noopener">Payment screenshot ↗</a></div>` : ''}
+      ${String(F(o,'Plans / photos')).split('\n').map(safeUrl).filter(Boolean).map((u, i) => `<div><a href="${esc(u)}" target="_blank" rel="noopener">Plan / photo ${i + 1} ↗</a></div>`).join('')}
     </td></tr>`; }).join('')}</table></div>
-    ${ORDERS.sheetUrl ? `<p style="margin-top:12px"><a class="link" href="${esc(ORDERS.sheetUrl)}" target="_blank" rel="noopener">Open the Google Sheet ↗</a></p>` : ''}`;
+    ${safeUrl(ORDERS.sheetUrl) ? `<p style="margin-top:12px"><a class="link" href="${esc(ORDERS.sheetUrl)}" target="_blank" rel="noopener">Open the Google Sheet ↗</a></p>` : ''}`;
 }
 $('ordSearch').addEventListener('input', renderOrders);
 document.addEventListener('click', e => { const c = e.target.closest('[data-of]'); if (c) { ordFilter = c.dataset.of; renderOrders(); } const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); showTab(g.dataset.go); } });
@@ -645,17 +661,38 @@ function clarityLinks(){
 }
 
 /* ============ settings ============ */
-function fillSettings(){ $('orderKey').value = S.key || ''; $('ghToken').value = S.token || ''; $('ghRepo').value = cfg().repo; $('ghBranch').value = cfg().branch;
+function fillSettings(){ $('remember').checked = !!S.remember; $('orderKey').value = S.key || ''; $('ghToken').value = S.token || ''; $('ghRepo').value = cfg().repo; $('ghBranch').value = cfg().branch;
   $('where').textContent = `editing: ${cfg().branch === 'main' ? 'live site' : 'preview (' + cfg().branch + ')'}`; }
 $('saveSettings').addEventListener('click', async () => {
-  S.key = $('orderKey').value.trim(); S.token = $('ghToken').value.trim(); S.repo = $('ghRepo').value.trim(); S.branch = $('ghBranch').value.trim(); store(); fillSettings();
+  S.remember = $('remember').checked; S.key = $('orderKey').value.trim(); S.token = $('ghToken').value.trim(); S.repo = $('ghRepo').value.trim(); S.branch = $('ghBranch').value.trim(); store(); fillSettings();
   const msg = $('setMsg'), lines = []; msg.hidden = false; msg.textContent = 'Checking…';
   if (S.key) { try { await api('orders'); lines.push('✓ Orders and finances connected.'); } catch (e) { lines.push('✗ Orders: ' + e.message); } }
   if (S.token) { try { const r = await gh(''); lines.push(r.permissions && r.permissions.push ? '✓ GitHub connected. You can save prices and images.' : '✗ This GitHub key cannot save (needs Contents: Read and write).'); } catch (e) { lines.push('✗ GitHub: ' + e.message); } }
   msg.textContent = lines.join('\n') || 'Nothing to connect.';
   ORDERS = null; STATS = null; if (!dirty()) await loadCatalog(); loadHistory();
 });
-$('forget').addEventListener('click', () => { if (!confirm('Remove both keys from this device?')) return; delete S.key; delete S.token; store(); fillSettings(); toast('Keys removed from this device.'); });
+$('forget').addEventListener('click', () => { if (!confirm('Remove both keys from this device?')) return; delete S.key; delete S.token; S.remember = false; try { localStorage.removeItem('badhAdmin'); sessionStorage.removeItem('badhAdmin'); } catch (e) {} fillSettings(); toast('Keys removed from this device.'); });
+
+/* ============ connect another device (QR) ============ */
+// The keys travel inside the link's "#" part, which browsers never send to any server.
+const b64u = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = str => decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))));
+function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+$('qrBtn').addEventListener('click', async () => {
+  if (!S.key && !S.token) { toast('Connect this computer first, then show the QR code.'); return; }
+  if (typeof qrcode === 'undefined') await loadScript('../assets/vendor/qrcode.js');
+  const url = `${location.origin}${location.pathname}#connect=${b64u(JSON.stringify({ k: S.key || '', t: S.token || '' }))}`;
+  const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  $('qrBox').innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); $('qrBox').querySelector('svg').style.width = '240px';
+  $('qrBox').hidden = false; $('qrNote').hidden = false;
+  clearTimeout(window.qrT); window.qrT = setTimeout(() => { $('qrBox').innerHTML = ''; $('qrBox').hidden = true; $('qrNote').hidden = true; }, 60000);
+});
+(function acceptConnectLink(){
+  const m = location.hash.match(/^#connect=([\w-]+)/); if (!m) return;
+  history.replaceState(null, '', location.pathname); // remove the keys from the address bar right away
+  try { const d = JSON.parse(unb64u(m[1])); if (d.k) S.key = d.k; if (d.t) S.token = d.t; S.remember = true; store(); setTimeout(() => toast('This device is connected and will stay connected.', 5000), 300); }
+  catch (e) { setTimeout(() => toast('That connect link is not valid. Show a new QR code.'), 300); }
+})();
 
 /* ============ start ============ */
 fillSettings(); clarityLinks();

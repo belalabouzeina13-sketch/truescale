@@ -66,7 +66,8 @@ details.help ol{padding-inline-start:20px;margin:6px 0}
         <label class="fl"><span class="mono">Website folder in the repository (empty = top level)</span><input id="folder" spellcheck="false"></label>
         <label class="fl"><span class="mono">Studio passphrase</span><input id="pass" type="password" autocomplete="off"></label>
         <p class="fine" style="margin:6px 0 0">Every unlock key is made from this passphrase. Use a long one you won't forget. If you change it, old orders can't be unlocked anymore.</p>
-        <label class="chk"><input type="checkbox" id="remember"> Remember on this device</label>
+        <div class="acts" style="margin-top:8px"><button class="btn out" type="button" id="genPass"><span>Generate a strong passphrase</span></button></div>
+        <p class="fine">At least 16 characters. It is never saved by this page: keep it in your password manager.</p>
         <div class="acts"><button class="btn" type="button" id="save"><span>Save & check</span></button></div>
         <div class="log" id="setLog" hidden></div>
       </section>
@@ -124,21 +125,24 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => Math.round(n).toLocaleString('en-US') + ' EGP';
 const S = (() => { try { return JSON.parse(localStorage.getItem('badhStudio') || '{}'); } catch(e) { return {}; } })();
-$('token').value = S.token || ''; $('repo').value = S.repo || 'belalabouzeina13-sketch/truescale';
-$('folder').value = S.folder ?? 'design'; $('branch').value = S.branch || 'main';
-$('pass').value = S.pass || ''; $('remember').checked = !!S.pass;
+// GitHub key: reuse the one from the back office (same device), never stored by the studio itself.
+const A = (() => { try { return JSON.parse(localStorage.getItem('badhAdmin') || sessionStorage.getItem('badhAdmin') || '{}'); } catch(e) { return {}; } })();
+const hostBranch = location.hostname.split('.')[0] === 'polish' ? 'polish' : 'main';
+$('token').value = A.token || sessionStorage.getItem('badhStudioTok') || ''; $('repo').value = S.repo || 'belalabouzeina13-sketch/truescale';
+$('folder').value = S.folder ?? 'design'; $('branch').value = S.branch || hostBranch;
+if (S.pass || S.token) { delete S.pass; delete S.token; try { localStorage.setItem('badhStudio', JSON.stringify(S)); } catch(e){} } // remove secrets saved by older versions
 let files = [], masterCache = null;
+$('genPass').addEventListener('click', () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(24)); $('pass').type = 'text'; $('pass').value = Array.from(r, x => a[x % 31]).join('').replace(/(.{6})(?!$)/g, '$1-'); alert('Copy this passphrase into your password manager now. Without it, unlock links cannot be made again.'); });
 
 const cfg = () => { const f = $('folder').value.trim().replace(/^\/+|\/+$/g, ''); ROOT = f ? f + '/orders' : 'orders'; return { token: $('token').value.trim(), repo: $('repo').value.trim(), branch: $('branch').value.trim() || 'main', folder: f, pass: $('pass').value }; };
 cfg(); $('folder').addEventListener('input', cfg);
 function persist(){
-  const c = cfg(); const o = { token: c.token, repo: c.repo, branch: c.branch, folder: c.folder };
-  if ($('remember').checked) o.pass = c.pass;
-  try { localStorage.setItem('badhStudio', JSON.stringify(o)); } catch(e){}
+  const c = cfg(); const o = { repo: c.repo, branch: c.branch, folder: c.folder };
+  try { localStorage.setItem('badhStudio', JSON.stringify(o)); if (!A.token) sessionStorage.setItem('badhStudioTok', c.token); } catch(e){}
 }
 async function master(){
   const p = cfg().pass;
-  if (!p || p.length < 8) throw new Error('Set a studio passphrase (at least 8 characters).');
+  if (!p || p.length < 16) throw new Error('Set a studio passphrase of at least 16 characters (use "Generate").');
   if (!masterCache || masterCache.p !== p) masterCache = { p, k: await Vault.master(p) };
   return masterCache.k;
 }
@@ -191,8 +195,8 @@ function loadPdf(){
   if (pdfjs) return pdfjs;
   return pdfjs = new Promise((ok, no) => {
     const s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-    s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(pdfjsLib); };
+    s.src = '../assets/vendor/pdf.min.js'; // PDF reader hosted on this site (no third-party script)
+    s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = '../assets/vendor/pdf.worker.min.js'; ok(pdfjsLib); };
     s.onerror = () => { pdfjs = null; no(new Error('Could not load the PDF reader')); };
     document.head.appendChild(s);
   });

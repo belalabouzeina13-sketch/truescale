@@ -155,11 +155,11 @@ function render(){
     if (u && f.kind === 'image') media = `<div class="pv full"><img src="${u.url}" alt="${esc(f.name)}"></div>`;
     else {
       const wm = u ? '' : `<div class="wm"><span>${t('preview')}</span></div>`;
-      media = f.previews.length > 1 ? `<div class="pdfp">${f.previews.map(p => `<div class="pv"><img src="${base}${p}" alt="">${wm}</div>`).join('')}</div>`
-        : `<div class="pv"><img src="${base}${f.previews[0]}" alt="${esc(f.name)}">${wm}</div>`;
+      media = f.previews.length > 1 ? `<div class="pdfp">${f.previews.map(p => `<div class="pv"><img src="${base}${esc(p)}" alt="">${wm}</div>`).join('')}</div>`
+        : `<div class="pv"><img src="${base}${esc(f.previews[0])}" alt="${esc(f.name)}">${wm}</div>`;
       if (u) media = `<a href="${u.url}" target="_blank" rel="noopener" style="display:block">${media}</a>`;
     }
-    const right = u ? `<span style="display:flex;gap:14px">${f.kind === 'pdf' ? `<a class="link" href="${u.url}" target="_blank" rel="noopener">${t('open')}</a>` : ''}<button class="link" type="button" data-dl="${i}">${t('dl')} ↓</button></span>` : `<span class="lockic">■ ${t('lockedFile')}</span>`;
+    const right = u ? `<span style="display:flex;gap:14px">${f.kind === 'pdf' && u.blob.type === 'application/pdf' ? `<a class="link" href="${u.url}" target="_blank" rel="noopener">${t('open')}</a>` : ''}<button class="link" type="button" data-dl="${i}">${t('dl')} ↓</button></span>` : `<span class="lockic">■ ${t('lockedFile')}</span>`;
     const pg = f.kind === 'pdf' && f.pages ? ` · ${t('pages',{n:f.pages})}` : '';
     return `<figure class="fig">${media}<figcaption><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span>${right}</figcaption><span class="mono muted">${size(f.size)}${pg}</span></figure>`;
   }).join('');
@@ -178,7 +178,9 @@ async function unlock(){
     const f = M.files[i];
     const ct = await (await fetch(base + f.bin, {cache:'no-store'})).arrayBuffer();
     const pt = await Vault.decrypt(key, f.iv, ct);
-    const blob = new Blob([pt], {type: f.mime || 'application/octet-stream'});
+    // Only images and PDFs may open in the browser; anything else downloads, so a file can never run as a web page.
+    const safeType = /^(image\/(jpeg|png|webp|gif)|application\/pdf)$/.test(f.mime || '') ? f.mime : 'application/octet-stream';
+    const blob = new Blob([pt], {type: safeType});
     out.push({ name: f.name, blob, url: URL.createObjectURL(blob) });
     $('prog').style.width = Math.round((i+1) / M.files.length * 100) + '%';
   }
